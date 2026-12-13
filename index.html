@@ -983,7 +983,7 @@
           <div>
             <p class="eyebrow">模拟测试 · 随机组卷</p>
             <h1>随机五十题，<br><em>交卷见分晓</em>。</h1>
-            <p class="hero-lead">从 120 道产品题库中按题型比例随机抽取 50 题，逐题作答，交卷后统一评分并给出逐题解析。答错的题会自动进入错题本。</p>
+            <p class="hero-lead">从 120 道产品题库中随机抽取 50 题，逐题作答，交卷后统一评分并给出逐题解析。答错的题会自动进入错题本。</p>
             <ul class="hero-points">
               <li>50 道题</li>
               <li>满分 50 分</li>
@@ -995,15 +995,15 @@
               <button class="btn btn-hero-ghost" type="button" data-view="wrong">查看错题本</button>
             </div>
           </div>
-          <aside class="hero-card" aria-label="试卷结构">
-            <div class="hero-card-head"><span>试卷结构</span><span class="hero-card-badge">50 分</span></div>
+          <aside class="hero-card" aria-label="随机组卷说明">
+            <div class="hero-card-head"><span>随机组卷</span><span class="hero-card-badge">每次不同</span></div>
             <div class="hero-rows">
-              <div class="hero-row"><span>单选题</span><b>17 题</b></div>
-              <div class="hero-row"><span>判断题</span><b>17 题</b></div>
-              <div class="hero-row"><span>多选题</span><b>16 题</b></div>
+              <div class="hero-row"><span>抽题范围</span><b>120 题题库</b></div>
+              <div class="hero-row"><span>本套题量</span><b>50 题</b></div>
+              <div class="hero-row"><span>题型</span><b>单选 / 判断 / 多选</b></div>
               <div class="hero-row total"><span>合计</span><b>50 题 · 50 分</b></div>
             </div>
-            <div class="hero-card-foot">每次开始都会重新随机抽题</div>
+            <div class="hero-card-foot">每次开始或再抽一套都会重新随机抽题</div>
           </aside>
         </div>
       </section>
@@ -1017,7 +1017,7 @@
           <p class="section-desc">不设倒计时，按自己的节奏作答。交卷后统一判分，错题自动归类到错题本，方便之后重温。</p>
         </div>
         <div class="step-grid">
-          <article class="step-card"><div class="step-no">01 / 组卷</div><h3>随机抽题</h3><p>按单选 17、判断 17、多选 16 的比例，从题库随机组出一套 50 题试卷。</p></article>
+          <article class="step-card"><div class="step-no">01 / 组卷</div><h3>随机抽题</h3><p>从 120 题题库中随机抽取 50 题，题型混合；每次开始都会重新抽题。</p></article>
           <article class="step-card"><div class="step-no">02 / 作答</div><h3>逐题完成</h3><p>一次一题，可随时上一题检查或下一题继续；顶部会显示当前进度和已答数量。</p></article>
           <article class="step-card"><div class="step-no">03 / 交卷</div><h3>评分与解析</h3><p>答完交卷立刻得到总分、正确率和分题型统计，并能逐题查看正确答案与备注。</p></article>
         </div>
@@ -1284,6 +1284,7 @@
   let wrongFilter = "all";
   let reviewLimit = 10;
   let wrongBook = loadWrongBook();
+  let lastExamIds = [];
 
   /* ---------- Utilities ---------- */
   function esc(value){
@@ -1565,9 +1566,16 @@
 
   /* ---------- Exam ---------- */
   function startExam(){
-    exam.qs = shuffle(
-      sample(DATA.single, 17).concat(sample(DATA.judge, 17), sample(DATA.multi, 16))
-    );
+    const previous = lastExamIds;
+    let picked = sample(ALL, 50);
+    for(let attempt = 0; attempt < 12; attempt++){
+      if(!previous.length) break;
+      const fresh = picked.filter(function(q){ return previous.indexOf(q.id) === -1; }).length;
+      if(fresh >= 12) break;
+      picked = sample(ALL, 50);
+    }
+    lastExamIds = picked.map(function(q){ return q.id; });
+    exam.qs = picked;
     exam.stage = "doing";
     exam.idx = 0;
     exam.answers = {};
