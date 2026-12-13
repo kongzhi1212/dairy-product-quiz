@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)">
+<title>产品知识测试 · 随机模拟 / 刷题 / 错题本</title>
+<script>document.documentElement.classList.add("js");</script>
+<style>
+  /* ---------- Tokens ---------- */
+  :root{
+    color-scheme: light dark;
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+            "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+            system-ui, sans-serif;
+
+    --paper: #f5f5f7;
+    --paper-deep: #ececf0;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --ink-soft: #3a3a3c;
+    --muted: #636366;
+    --line: rgba(60, 60, 67, 0.16);
+    --line-strong: rgba(60, 60, 67, 0.28);
+
+    --green: #0f5c4a;
+    --green-dark: #0b4a3b;
+    --green-deep: #07352b;
+    --green-soft: #e9f2ee;
+    --gold: #8f5f18;
+    --gold-bright: #e5c783;
+    --gold-soft: #f8efdd;
+    --rust: #a33a2a;
+    --rust-soft: #fbece7;
+
+    --hero-bg: #07352b;
+    --hero-ink: rgba(255, 255, 255, 0.74);
+    --hero-line: rgba(255, 255, 255, 0.14);
+    --bar-bg: rgba(245, 245, 247, 0.88);
+
+    --radius: 20px;
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 14px 34px rgba(0, 0, 0, 0.055);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper: #0b0f0d;
+      --paper-deep: #141a16;
+      --card: #151d19;
+      --ink: #f5f5f2;
+      --ink-soft: #d6d8d4;
+      --muted: #a1a8a2;
+      --line: rgba(235, 235, 245, 0.14);
+      --line-strong: rgba(235, 235, 245, 0.26);
+
+      --green: #3fae8f;
+      --green-dark: #2e8f75;
+      --green-deep: #0a2f25;
+      --green-soft: rgba(63, 174, 143, 0.14);
+      --gold: #e5c783;
+      --gold-bright: #f1d9a8;
+      --gold-soft: rgba(229, 199, 131, 0.14);
+      --rust: #ff8a7a;
+      --rust-soft: rgba(255, 138, 122, 0.14);
+
+      --hero-bg: #0c3a2e;
+      --hero-ink: rgba(255, 255, 255, 0.76);
+      --hero-line: rgba(255, 255, 255, 0.16);
+      --bar-bg: rgba(11, 15, 13, 0.84);
+
+      --shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after{ box-sizing: border-box; }
+  html{ font-size: 100%; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body{
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body::before{
+    content: "";
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 6% 8%, rgba(15, 92, 74, 0.05), transparent 26rem),
+      radial-gradient(circle at 96% 38%, rgba(169, 119, 36, 0.04), transparent 30rem);
+  }
+  button{ font-family: inherit; }
+  ::selection{ background: var(--gold-soft); color: var(--ink); }
+  [hidden]{ display: none !important; }
+  :focus-visible{ outline: 3px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+  #examResult:focus, #practiceResult:focus, #reviewResult:focus{ outline: none; }
+  .visually-hidden{
+    position: absolute !important; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Typography ---------- */
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 9px;
+    margin: 0 0 10px;
+    font-size: 0.6875rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .eyebrow::before{
+    content: ""; width: 22px; height: 1px;
+    background: currentColor; opacity: 0.65;
+  }
+  .hero .eyebrow, .result-hero .eyebrow, .quizbar .eyebrow{ color: var(--gold-bright); }
+  .no-caps{ text-transform: none; letter-spacing: 0.06em; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 44px; min-width: 44px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active:not(:disabled){ transform: scale(0.98); opacity: 0.9; }
+  .btn:disabled{ opacity: 0.38; cursor: default; }
+  .btn-primary{ background: var(--green-deep); color: #ffffff; }
+  .btn-primary:hover:not(:disabled){ background: var(--green-dark); }
+  .btn-tinted{ background: var(--green-soft); color: var(--green); }
+  .btn-tinted:hover:not(:disabled){ background: rgba(15, 92, 74, 0.14); }
+  .btn-plain{ background: transparent; color: var(--green); padding: 0 12px; }
+  .btn-plain:hover:not(:disabled){ background: var(--green-soft); }
+  .btn-hero{ background: #ffffff; color: var(--green-deep); }
+  .btn-hero:hover:not(:disabled){ background: #f4efe2; }
+  .btn-hero-ghost{
+    background: transparent; color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .btn-hero-ghost:hover:not(:disabled){ background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.48); }
+  .btn-hero-plain{
+    background: transparent; color: rgba(255, 255, 255, 0.72);
+    padding: 0 10px;
+  }
+  .btn-hero-plain:hover:not(:disabled){ color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .btn-small{ min-height: 38px; padding: 0 16px; font-size: 0.8125rem; }
+
+  /* ---------- App bar ---------- */
+  .appbar{
+    position: sticky; top: 0; z-index: 60;
+    background: var(--bar-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .appbar-inner{
+    max-width: 1288px; margin: 0 auto;
+    height: 64px; padding: 0 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand{ display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 0 auto; }
+  .brand-mark{
+    width: 34px; height: 34px; flex: 0 0 34px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(150deg, #146b57, #07352b);
+    color: #ffffff; font-size: 1rem; font-weight: 750;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 8px rgba(7, 53, 43, 0.22);
+  }
+  .brand-text{ display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-title{ font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand-sub{ margin-top: 3px; font-size: 0.625rem; letter-spacing: 0.1em; color: var(--muted); white-space: nowrap; }
+
+  .main-tabs{ display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .main-tab{
+    appearance: none; border: 0; background: transparent;
+    min-height: 40px; padding: 0 15px;
+    border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.8125rem; font-weight: 600;
+    color: var(--ink-soft); cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .main-tab:hover{ background: rgba(15, 92, 74, 0.07); }
+  .main-tab.active{ background: var(--green-deep); color: #ffffff; }
+  .tab-badge{
+    min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px;
+    display: inline-grid; place-items: center;
+    background: var(--gold-soft); color: var(--gold);
+    font-size: 0.625rem; font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .main-tab.active .tab-badge{ background: rgba(255, 255, 255, 0.18); color: #f4dfb2; }
+  .appbar-side{ margin-left: 8px; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  /* ---------- Page shell ---------- */
+  .app-main{ max-width: 1288px; margin: 0 auto; padding: 18px 24px 64px; }
+  .view{ animation: view-in 0.3s var(--ease); }
+  @keyframes view-in{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position: relative; overflow: hidden;
+    border-radius: 30px;
+    background:
+      radial-gradient(circle at 78% 18%, rgba(231, 201, 135, 0.10), transparent 26rem),
+      var(--hero-bg);
+    color: #ffffff;
+    box-shadow: 0 24px 60px rgba(7, 53, 43, 0.16);
+  }
+  .hero::before{
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    opacity: 0.28;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.32) 1px, transparent 1.2px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(100deg, transparent 12%, #000 80%);
+    -webkit-mask-image: linear-gradient(100deg, transparent 12%, #000 80%);
+  }
+  .hero::after{
+    content: ""; position: absolute; width: 440px; height: 440px;
+    right: -170px; top: -210px; border-radius: 50%;
+    border: 1px solid rgba(229, 199, 133, 0.14);
+    box-shadow: 0 0 0 70px rgba(229, 199, 133, 0.028), 0 0 0 140px rgba(229, 199, 133, 0.018);
+    pointer-events: none;
+  }
+  .hero-inner{
+    position: relative; z-index: 1;
+    padding: 46px 48px 48px;
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    gap: clamp(34px, 4.5vw, 64px); align-items: center;
+  }
+  .hero h1{
+    margin: 0;
+    font-size: clamp(2.625rem, 4.7vw, 4rem);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    font-weight: 780;
+    max-width: 680px;
+  }
+  .hero h1 em{ color: var(--gold-bright); font-style: normal; }
+  .hero-lead{
+    max-width: 580px;
+    margin: 18px 0 0;
+    color: var(--hero-ink);
+    font-size: 0.9375rem;
+    line-height: 1.85;
+  }
+  .hero-points{
+    display: flex; flex-wrap: wrap; gap: 9px 22px;
+    margin: 24px 0 0; padding: 0; list-style: none;
+  }
+  .hero-points li{
+    position: relative; padding-left: 13px;
+    font-size: 0.78125rem; color: rgba(255, 255, 255, 0.66);
+  }
+  .hero-points li::before{
+    content: ""; position: absolute; left: 0; top: 0.62em;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold-bright);
+  }
+  .hero-points b{ color: rgba(255, 255, 255, 0.92); font-weight: 650; }
+  .hero-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+  .hero-card{
+    padding: 22px;
+    border: 1px solid var(--hero-line);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.055);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .hero-card-head{
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hero-line);
+    font-size: 0.8125rem; font-weight: 600; color: rgba(255, 255, 255, 0.9);
+  }
+  .hero-card-badge{
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(229, 199, 131, 0.28);
+    color: var(--gold-bright);
+    font-size: 0.625rem; font-weight: 650;
+  }
+  .hero-rows{ display: grid; }
+  .hero-row{
+    display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+    font-size: 0.8125rem;
+  }
+  .hero-row span{ color: rgba(255, 255, 255, 0.58); }
+  .hero-row b{ color: rgba(255, 255, 255, 0.94); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hero-row.total{ border-bottom: 0; padding-bottom: 2px; }
+  .hero-row.total span, .hero-row.total b{ color: var(--gold-bright); }
+  .hero-card-foot{
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--hero-line);
+    font-size: 0.6875rem; color: rgba(255, 255, 255, 0.6);
+  }
+  .hero-compact .hero-inner{ display: block; padding: 34px 38px 36px; }
+  .hero-compact h1{ font-size: clamp(2.25rem, 3.8vw, 3.25rem); }
+  .hero-compact .hero-lead{ max-width: 760px; margin-top: 12px; }
+  .hero-compact .hero-points{ margin-top: 18px; }
+
+  .wrong-stats{
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-top: 18px;
+  }
+  .wrong-stat{
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .wrong-stat .label{
+    display: block;
+    font-size: 0.6875rem; color: var(--muted);
+  }
+  .wrong-stat b{
+    display: inline-block; margin-top: 3px;
+    font-size: 1.75rem; line-height: 1.2;
+    font-weight: 750; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrong-stat small{ margin-left: 2px; font-size: 0.6875rem; color: var(--muted); }
+  .wrong-stat b.date{
+    display: block; margin-top: 7px;
+    font-size: 0.9375rem; letter-spacing: 0;
+  }
+  .wrong-stat .sub{
+    display: block; margin-top: 3px;
+    font-size: 0.6875rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Home sections ---------- */
+  .home-section{ margin-top: 46px; }
+  .section-head{
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 32px; margin-bottom: 18px;
+  }
+  .section-head h2{
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    font-weight: 760;
+  }
+  .section-desc{
+    max-width: 390px; margin: 0;
+    font-size: 0.8125rem; line-height: 1.75; color: var(--muted);
+  }
+  .step-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step-card{
+    padding: 22px 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .step-no{
+    font-size: 0.6875rem; font-weight: 750;
+    letter-spacing: 0.12em; color: var(--gold);
+  }
+  .step-card h3{ margin: 9px 0 6px; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .step-card p{ margin: 0; font-size: 0.8125rem; line-height: 1.75; color: var(--muted); }
+
+  .bank-panel{
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .bank-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+  .bank-chip{
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    font-size: 0.75rem; color: var(--ink-soft);
+  }
+  .bank-chip b{ color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bank-chip.total{ background: var(--green-soft); border-color: transparent; color: var(--green); }
+  .bank-chip.total b{ color: var(--green); }
+
+  /* ---------- Quiz bar ---------- */
+  .quiz-shell{ max-width: 940px; margin: 0 auto; }
+  .quizbar{
+    position: relative; overflow: hidden;
+    padding: 18px 22px 22px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 92% 12%, rgba(229, 199, 131, 0.12), transparent 18rem),
+      var(--hero-bg);
+    color: #ffffff;
+    box-shadow: 0 16px 40px rgba(7, 53, 43, 0.14);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap;
+  }
+  .quizbar-main{ min-width: 0; }
+  .quizbar .eyebrow{ margin-bottom: 5px; font-size: 0.625rem; }
+  .quizbar-line{ display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+  .quizbar-line b{ font-size: 1.375rem; letter-spacing: -0.02em; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .quizbar-line span{ font-size: 0.75rem; color: rgba(255, 255, 255, 0.58); font-variant-numeric: tabular-nums; }
+  .quizbar-meta{ display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .timer{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer svg{ opacity: 0.7; }
+  .quizbar-exit{
+    appearance: none; border: 0; background: transparent;
+    min-height: 44px; min-width: 44px; padding: 0 10px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.78125rem; cursor: pointer;
+  }
+  .quizbar-exit:hover{ color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .quizbar .btn-small{ min-height: 40px; background: #ffffff; color: var(--green-deep); }
+  .quiz-progress{
+    height: 4px; margin-top: 16px;
+    border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.13);
+  }
+  .quiz-progress i{
+    display: block; height: 100%; width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b78a42, var(--gold-bright));
+    transition: width 0.3s var(--ease);
+  }
+
+  /* ---------- Question card ---------- */
+  .q-card{
+    margin-top: 16px;
+    padding: 24px 26px 26px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .q-head{
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.71875rem; line-height: 1.2; color: var(--muted);
+  }
+  .q-pos{ color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .q-kind{ font-weight: 500; }
+  .q-cat::before{ content: "·"; margin-right: 8px; color: var(--line-strong); }
+  .q-status{
+    margin-left: auto;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 0.6875rem; font-weight: 700;
+  }
+  .q-status.ok{ color: var(--green); background: var(--green-soft); }
+  .q-status.bad{ color: var(--rust); background: var(--rust-soft); }
+  .stem{
+    margin: 10px 0 16px;
+    font-size: 1.1875rem; line-height: 1.62;
+    font-weight: 650; letter-spacing: -0.005em;
+  }
+  .options{ display: grid; gap: 8px; }
+  .option{
+    position: relative;
+    display: flex; align-items: center; gap: 13px;
+    width: 100%; min-height: 54px;
+    margin: 0; padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit; font-size: 0.9375rem; line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .option:not(.static):hover{ background: var(--green-soft); border-color: rgba(15, 92, 74, 0.28); }
+  .option.static{ cursor: default; }
+  .option:focus-visible{ outline-offset: 2px; }
+  .letter{
+    width: 28px; height: 28px; flex: 0 0 28px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 0.78125rem; font-weight: 700;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .opt-text{ flex: 1; min-width: 0; }
+  .opt-mark{
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: transparent;
+    font-size: 0.6875rem; font-weight: 750;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .option.selected{ background: var(--green-soft); border-color: var(--green); }
+  .option.selected .letter{ background: var(--green); color: #ffffff; }
+  .option.selected .opt-mark{ background: var(--green); border-color: var(--green); color: #ffffff; }
+  .option.selected .opt-mark::after{ content: "✓"; }
+  .option.correct{ background: var(--green-soft); border-color: var(--green); }
+  .option.correct .letter{ background: var(--green); color: #ffffff; }
+  .option.correct .opt-mark{ background: var(--green); border-color: var(--green); color: #ffffff; }
+  .option.correct .opt-mark::after{ content: "✓"; }
+  .option.wrong{ background: var(--rust-soft); border-color: var(--rust); }
+  .option.wrong .letter{ background: var(--rust); color: #ffffff; }
+  .option.wrong .opt-mark{ background: var(--rust); border-color: var(--rust); color: #ffffff; }
+  .option.wrong .opt-mark::after{ content: "✕"; }
+
+  .explain{
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    background: var(--paper);
+    font-size: 0.8125rem; line-height: 1.7; color: var(--ink-soft);
+  }
+  .explain b{ color: var(--ink); font-weight: 700; }
+  .explain .note{ display: block; margin-top: 3px; color: var(--muted); }
+  .explain .note::before{ content: "备注："; color: var(--ink); font-weight: 600; }
+
+  .feedback{
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 12px; padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.8125rem; line-height: 1.6;
+  }
+  .feedback.ok{ background: var(--green-soft); color: var(--green); }
+  .feedback.bad{ background: var(--rust-soft); color: var(--rust); }
+  .feedback b{ font-weight: 700; }
+
+  .runner-nav{
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 16px;
+  }
+  .runner-nav .btn{ min-width: 108px; }
+  .runner-hint{ font-size: 0.75rem; color: var(--muted); }
+  .runner-nav-end{ display: flex; gap: 8px; margin-left: auto; }
+
+  /* ---------- Result ---------- */
+  .result-hero{
+    position: relative; overflow: hidden;
+    padding: 34px 38px 36px;
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 84% 12%, rgba(229, 199, 131, 0.12), transparent 24rem),
+      var(--hero-bg);
+    color: #ffffff;
+    box-shadow: 0 24px 60px rgba(7, 53, 43, 0.16);
+  }
+  .result-hero::after{
+    content: ""; position: absolute; width: 380px; height: 380px;
+    right: -140px; top: -180px; border-radius: 50%;
+    border: 1px solid rgba(229, 199, 131, 0.13);
+    box-shadow: 0 0 0 60px rgba(229, 199, 131, 0.025), 0 0 0 120px rgba(229, 199, 131, 0.016);
+    pointer-events: none;
+  }
+  .result-top{ position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 34px; }
+  .score-ring{ position: relative; width: 144px; height: 144px; flex: 0 0 144px; }
+  .score-ring svg{ width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring circle{ fill: none; stroke-width: 8; }
+  .ring-bg{ stroke: rgba(255, 255, 255, 0.14); }
+  .ring-fg{ stroke: var(--gold-bright); stroke-linecap: round; }
+  .score-val{
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .score-val strong{ font-size: 2.75rem; font-weight: 750; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .score-val span{ margin-top: 6px; font-size: 0.625rem; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.52); }
+  .result-copy{ flex: 1; min-width: 240px; }
+  .result-copy .eyebrow{ margin-bottom: 5px; }
+  .result-copy h2{
+    margin: 0 0 6px;
+    font-size: 1.875rem; line-height: 1.3;
+    font-weight: 750; letter-spacing: -0.02em;
+  }
+  .result-meta{
+    margin: 0;
+    font-size: 0.875rem; color: rgba(255, 255, 255, 0.68);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .result-actions .btn{ min-height: 40px; font-size: 0.8125rem; padding: 0 17px; }
+  .result-stats{
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    margin-top: 26px; padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .stat{ padding: 0 22px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .stat:first-child{ padding-left: 0; border-left: 0; }
+  .stat-label{ font-size: 0.75rem; color: rgba(255, 255, 255, 0.56); }
+  .stat-num{
+    display: block; margin-top: 2px;
+    font-size: 1.5rem; font-weight: 750;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  }
+  .stat-num small{ margin-left: 2px; font-size: 0.8125rem; font-weight: 400; color: rgba(255, 255, 255, 0.52); }
+  .bar{
+    display: block; height: 4px; margin-top: 10px;
+    border-radius: 2px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .bar i{ display: block; height: 100%; width: 0; border-radius: 2px; background: var(--gold-bright); transition: width 0.8s var(--ease); }
+  .result-note{
+    position: relative; z-index: 1;
+    margin: 18px 0 0; padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78125rem; line-height: 1.7; color: rgba(255, 255, 255, 0.62);
+  }
+
+  .review-section{ margin-top: 38px; }
+  .review-list{ display: grid; gap: 12px; }
+  .review-list .q-card{ margin-top: 0; }
+  .review-list .q-card.review-q{ padding: 20px 22px 22px; box-shadow: var(--shadow-sm); }
+  .review-list .stem{ font-size: 1.0625rem; }
+  .empty-note{
+    margin-top: 22px; padding: 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 16px;
+    text-align: center; font-size: 0.875rem; color: var(--muted);
+  }
+
+  /* ---------- Wrong book ---------- */
+  .wrong-controls{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .segmented{
+    display: inline-flex; gap: 2px; padding: 3px;
+    border-radius: 11px; background: var(--paper-deep);
+  }
+  .segmented button{
+    appearance: none; border: 0; background: transparent;
+    min-height: 36px; padding: 0 12px;
+    border-radius: 8px;
+    font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    cursor: pointer;
+  }
+  .segmented button.active{
+    background: var(--card); color: var(--green);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+  }
+  .filter-row{ display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 14px; }
+  .chip{
+    appearance: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 38px; padding: 0 13px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card); color: var(--ink-soft);
+    font-size: 0.75rem; font-weight: 500; cursor: pointer;
+  }
+  .chip:hover{ border-color: var(--line-strong); }
+  .chip.active{ background: var(--green-deep); color: #ffffff; border-color: var(--green-deep); }
+  .chip b{ color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chip.active b{ color: #f0d9a7; }
+  .wrong-group{ margin-top: 26px; }
+  .wrong-group-head{
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px; padding: 0 2px;
+  }
+  .wrong-group-head h3{ margin: 0; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .wrong-group-head span{ font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wrong-list{ display: grid; gap: 10px; }
+  .wrong-card{
+    padding: 18px 20px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .wrong-head{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.71875rem; color: var(--muted); }
+  .tag-type{
+    padding: 3px 8px; border-radius: 999px;
+    font-size: 0.625rem; font-weight: 700;
+    color: var(--green); background: var(--green-soft);
+  }
+  .tag-type.type-multi{ color: var(--gold); background: var(--gold-soft); }
+  .tag-type.type-judge{ color: var(--rust); background: var(--rust-soft); }
+  .wrong-cat::before{ content: "·"; margin-right: 7px; color: var(--line-strong); }
+  .wrong-count{ margin-left: auto; color: var(--rust); font-weight: 650; }
+  .wrong-date{ color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wrong-date::before{ content: "·"; margin-right: 7px; color: var(--line-strong); }
+  .wrong-stem{ margin: 8px 0 0; font-size: 1rem; line-height: 1.65; font-weight: 600; }
+  .answer-details{ margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .answer-details summary{
+    display: flex; align-items: center; gap: 7px;
+    min-height: 34px; list-style: none;
+    font-size: 0.75rem; font-weight: 600; color: var(--green);
+    cursor: pointer;
+  }
+  .answer-details summary::-webkit-details-marker{ display: none; }
+  .answer-details summary::before{
+    content: "+"; display: inline-grid; place-items: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--green-soft); color: var(--green);
+    font-size: 0.75rem; line-height: 1;
+  }
+  .answer-details[open] summary::before{ content: "−"; }
+  .answer-body{
+    margin-top: 4px; padding: 12px 14px;
+    border-radius: 10px; background: var(--paper);
+    font-size: 0.8125rem; line-height: 1.7; color: var(--ink-soft);
+  }
+  .answer-body b{ color: var(--ink); }
+  .answer-body p{ margin: 4px 0 0; color: var(--muted); }
+
+  .empty-state{
+    margin-top: 40px; padding: 54px 24px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .empty-mark{
+    width: 64px; height: 64px; margin: 0 auto 16px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--green-soft); color: var(--green);
+    font-size: 1.625rem; font-weight: 700;
+  }
+  .empty-state h2{ margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .empty-state p{ margin: 0 auto; max-width: 420px; font-size: 0.875rem; line-height: 1.75; color: var(--muted); }
+  .empty-actions{ display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 20px; }
+
+  /* ---------- Mobile tab bar ---------- */
+  .tabbar{ display: none; }
+
+  /* ---------- Motion ---------- */
+  @keyframes bar-drop{
+    from{ opacity: 0; transform: translateY(-14px); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes rise-in{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes q-in-next{
+    from{ opacity: 0; transform: translateX(26px) scale(0.996); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes q-in-prev{
+    from{ opacity: 0; transform: translateX(-26px) scale(0.996); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes result-in{
+    from{ opacity: 0; transform: translateY(22px) scale(0.993); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes mark-pop{
+    0%{ transform: scale(0.45); opacity: 0; }
+    65%{ transform: scale(1.14); opacity: 1; }
+    100%{ transform: scale(1); opacity: 1; }
+  }
+  @keyframes feedback-in{
+    from{ opacity: 0; transform: translateY(7px); }
+    to{ opacity: 1; transform: none; }
+  }
+  @keyframes ring-draw{
+    from{ stroke-dashoffset: var(--ring-c); }
+    to{ stroke-dashoffset: var(--ring-offset); }
+  }
+
+  .js .appbar{ animation: bar-drop 0.5s var(--ease) both; }
+  .js .view:not([hidden]) .hero .eyebrow{ animation: rise-in 0.48s var(--ease) 0.06s both; }
+  .js .view:not([hidden]) .hero h1{ animation: rise-in 0.58s var(--ease) 0.12s both; }
+  .js .view:not([hidden]) .hero .hero-lead{ animation: rise-in 0.58s var(--ease) 0.2s both; }
+  .js .view:not([hidden]) .hero .hero-points{ animation: rise-in 0.55s var(--ease) 0.27s both; }
+  .js .view:not([hidden]) .hero .hero-actions{ animation: rise-in 0.55s var(--ease) 0.33s both; }
+  .js .view:not([hidden]) .hero .hero-card{ animation: rise-in 0.62s var(--ease) 0.24s both; }
+
+  .q-card.q-in-next{ animation: q-in-next 0.4s var(--ease) both; }
+  .q-card.q-in-prev{ animation: q-in-prev 0.4s var(--ease) both; }
+  .result-hero{ animation: result-in 0.55s var(--ease) both; }
+  .option.correct .opt-mark,
+  .option.wrong .opt-mark{ animation: mark-pop 0.28s var(--ease) both; }
+  .feedback:not([hidden]){ animation: feedback-in 0.3s var(--ease) both; }
+  .ring-fg{ animation: ring-draw 1.05s var(--ease) both; }
+
+  .js [data-reveal]{
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.62s var(--ease),
+      transform 0.62s var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal].is-visible{
+    opacity: 1;
+    transform: none;
+  }
+
+  .appbar{ transition: box-shadow 0.3s ease; }
+  .is-scrolled .appbar{
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.055);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1020px){
+    .hero-inner{ grid-template-columns: 1fr; gap: 28px; padding: 38px 36px 40px; }
+    .hero-card{ max-width: 560px; }
+    .hero h1{ max-width: 760px; }
+  }
+
+  @media (max-width: 900px){
+    .appbar-inner{ height: 58px; padding: 0 16px; }
+    .main-tabs, .appbar-side{ display: none; }
+    .brand-title{ font-size: 0.9375rem; }
+    .brand-sub{ font-size: 0.5625rem; }
+    .app-main{ padding: 12px 16px 96px; }
+    .hero{ border-radius: 22px; }
+    .hero-inner{ padding: 30px 22px 32px; }
+    .hero h1{ font-size: clamp(2rem, 8vw, 2.5rem); line-height: 1.18; }
+    .hero-lead{ font-size: 0.875rem; line-height: 1.8; }
+    .hero-points li{ font-size: 0.71875rem; }
+    .hero-actions{ display: grid; grid-template-columns: 1fr; }
+    .hero-actions .btn{ width: 100%; }
+    .hero-card{ padding: 18px; border-radius: 18px; }
+    .hero-compact .hero-inner{ padding: 26px 20px 28px; }
+    .hero-compact h1{ font-size: 2rem; }
+    .hero-compact h1 br{ display: none; }
+    .hero-compact .hero-lead,
+    .hero-compact .hero-points{ display: none; }
+    .hero-compact .hero-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero-compact .hero-actions .btn{ width: 100%; }
+    .section-head{ display: block; }
+    .section-desc{ margin-top: 10px; max-width: none; }
+    .step-grid{ grid-template-columns: 1fr; gap: 10px; }
+    .bank-panel{ padding: 18px; }
+    .wrong-stats{ grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .wrong-stat{ padding: 13px 14px; }
+    .wrong-stat b{ font-size: 1.5rem; }
+    .home-section{ margin-top: 34px; }
+    .quizbar{ padding: 16px 18px 20px; border-radius: 18px; }
+    .quizbar-line b{ font-size: 1.1875rem; }
+    .quizbar-meta{ gap: 8px; }
+    .q-card{ padding: 18px 16px 20px; border-radius: 18px; }
+    .stem{ font-size: 1.0625rem; }
+    .option{ padding: 10px 12px; font-size: 0.90625rem; }
+    .runner-hint{ display: none; }
+    .runner-nav .btn{ flex: 1; min-width: 0; }
+    .result-hero{ padding: 26px 20px 28px; border-radius: 22px; }
+    .result-top{ gap: 18px; }
+    .score-ring{ width: 116px; height: 116px; flex-basis: 116px; }
+    .score-val strong{ font-size: 2.125rem; }
+    .result-copy h2{ font-size: 1.4375rem; }
+    .result-actions .btn{ flex: 1; }
+    .result-stats{ grid-template-columns: 1fr; gap: 0; }
+    .stat{ padding: 10px 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .stat:first-child{ border-top: 0; padding-top: 0; }
+    .stat .bar{ margin-top: 7px; }
+    .wrong-controls{ width: 100%; justify-content: space-between; }
+    .wrong-controls .btn{ flex: 1; }
+    .chip{ min-height: 44px; }
+    .segmented button{ min-height: 44px; }
+    .answer-details summary{ min-height: 44px; }
+    .quizbar .btn-small,
+    .result-actions .btn{ min-height: 44px; }
+    .empty-state{ padding: 40px 20px; }
+
+    .tabbar{
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      display: flex; gap: 4px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: var(--bar-bg);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border-top: 1px solid var(--line);
+    }
+    .tabbar button{
+      appearance: none; flex: 1;
+      min-height: 52px; padding: 5px 2px;
+      border: 0; border-radius: 12px;
+      background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 0.625rem; font-weight: 650; cursor: pointer;
+    }
+    .tabbar button.active{ color: var(--green); background: var(--green-soft); }
+    .tabbar .tab-icon{ position: relative; display: grid; place-items: center; }
+    .tabbar .tab-badge{ position: absolute; top: -5px; right: -12px; min-width: 16px; height: 16px; font-size: 0.5625rem; }
+    .tabbar button.active .tab-badge{ background: var(--green); color: #ffffff; }
+  }
+
+  @media (max-width: 560px){
+    .brand-sub{ display: none; }
+    .brand-mark{ width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
+    .app-main{ padding-left: 12px; padding-right: 12px; }
+    .hero-inner{ padding: 26px 18px 28px; }
+    .hero h1{ font-size: 1.9375rem; }
+    .hero-lead{ font-size: 0.84375rem; }
+    .hero-points{ gap: 7px 16px; margin-top: 20px; }
+    .hero-actions{ margin-top: 22px; }
+    .hero-card{ padding: 16px; }
+    .hero-row{ padding: 10px 0; font-size: 0.78125rem; }
+    .section-head h2{ font-size: 1.625rem; }
+    .quizbar{ align-items: flex-start; }
+    .quizbar-meta{ width: 100%; justify-content: space-between; }
+    .quizbar .btn-small{ margin-left: auto; }
+    .score-ring{ width: 100px; height: 100px; flex-basis: 100px; }
+    .score-val strong{ font-size: 1.875rem; }
+    .result-copy{ min-width: 0; }
+    .result-copy h2{ font-size: 1.3125rem; }
+    .result-actions .btn{ flex: 1 1 100%; }
+    .filter-row{ gap: 6px; }
+    .chip{ padding: 0 11px; font-size: 0.71875rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *, *::before, *::after{
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce){
+    .appbar, .tabbar{ background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more){
+    :root{
+      --muted: #4a4a4d;
+      --line: rgba(60, 60, 67, 0.32);
+      --line-strong: rgba(60, 60, 67, 0.5);
+    }
+    .hero{ --hero-ink: rgba(255, 255, 255, 0.9); }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark){
+    :root{
+      --muted: #c4c9c5;
+      --line: rgba(235, 235, 245, 0.3);
+      --line-strong: rgba(235, 235, 245, 0.5);
+    }
+  }
+</style>
+</head>
+<body>
+
+<noscript><div style="max-width:1240px;margin:20px auto;padding:14px 18px;border-radius:12px;background:#fff;color:#1d1d1f">本页面需要启用 JavaScript 才能答题，请启用后刷新页面。</div></noscript>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">乳</div>
+      <div class="brand-text">
+        <span class="brand-title">产品知识测试</span>
+        <span class="brand-sub">乳品应用 · 内部测评</span>
+      </div>
+    </div>
+    <nav class="main-tabs" role="tablist" aria-label="练习模式">
+      <button class="main-tab active" id="tab-exam" type="button" role="tab" aria-selected="true" aria-controls="view-exam" data-view="exam">随机 50 题</button>
+      <button class="main-tab" id="tab-practice" type="button" role="tab" aria-selected="false" aria-controls="view-practice" data-view="practice">刷题 10 题</button>
+      <button class="main-tab" id="tab-wrong" type="button" role="tab" aria-selected="false" aria-controls="view-wrong" data-view="wrong">错题本 <span class="tab-badge" data-wrong-badge hidden>0</span></button>
+    </nav>
+    <div class="appbar-side">题库 120 题</div>
+  </div>
+</header>
+
+<main class="app-main">
+  <!-- ================= Exam ================= -->
+  <section class="view" id="view-exam" role="tabpanel" aria-labelledby="tab-exam">
+    <div id="examIntro">
+      <section class="hero">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow">模拟测试 · 随机组卷</p>
+            <h1>随机五十题，<br><em>交卷见分晓</em>。</h1>
+            <p class="hero-lead">从 120 道产品题库中按题型比例随机抽取 50 题，逐题作答，交卷后统一评分并给出逐题解析。答错的题会自动进入错题本。</p>
+            <ul class="hero-points">
+              <li>50 道题</li>
+              <li>满分 50 分</li>
+              <li>不限时</li>
+              <li>交卷即出分</li>
+            </ul>
+            <div class="hero-actions">
+              <button class="btn btn-hero" id="examStart" type="button">开始抽题 →</button>
+              <button class="btn btn-hero-ghost" type="button" data-view="wrong">查看错题本</button>
+            </div>
+          </div>
+          <aside class="hero-card" aria-label="试卷结构">
+            <div class="hero-card-head"><span>试卷结构</span><span class="hero-card-badge">50 分</span></div>
+            <div class="hero-rows">
+              <div class="hero-row"><span>单选题</span><b>17 题</b></div>
+              <div class="hero-row"><span>判断题</span><b>17 题</b></div>
+              <div class="hero-row"><span>多选题</span><b>16 题</b></div>
+              <div class="hero-row total"><span>合计</span><b>50 题 · 50 分</b></div>
+            </div>
+            <div class="hero-card-foot">每次开始都会重新随机抽题</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">测试流程</p>
+            <h2>三步完成一次模拟</h2>
+          </div>
+          <p class="section-desc">不设倒计时，按自己的节奏作答。交卷后统一判分，错题自动归类到错题本，方便之后重温。</p>
+        </div>
+        <div class="step-grid">
+          <article class="step-card"><div class="step-no">01 / 组卷</div><h3>随机抽题</h3><p>按单选 17、判断 17、多选 16 的比例，从题库随机组出一套 50 题试卷。</p></article>
+          <article class="step-card"><div class="step-no">02 / 作答</div><h3>逐题完成</h3><p>一次一题，可随时上一题检查或下一题继续；顶部会显示当前进度和已答数量。</p></article>
+          <article class="step-card"><div class="step-no">03 / 交卷</div><h3>评分与解析</h3><p>答完交卷立刻得到总分、正确率和分题型统计，并能逐题查看正确答案与备注。</p></article>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">题库覆盖</p>
+            <h2>120 道题，7 个产品分类</h2>
+          </div>
+          <p class="section-desc">覆盖稀奶油、马苏里拉、马斯卡彭与奶油奶酪、牛奶及奶基底等产品线。</p>
+        </div>
+        <div class="bank-panel"><div class="bank-chips" id="examBankChips"></div></div>
+      </section>
+    </div>
+
+    <div id="examRunner" hidden>
+      <div class="quiz-shell">
+        <div class="quizbar">
+          <div class="quizbar-main">
+            <p class="eyebrow">随机 50 题</p>
+            <div class="quizbar-line"><b id="examPos">第 1 / 50 题</b><span id="examAnswered">已答 0 题</span></div>
+          </div>
+          <div class="quizbar-meta">
+            <span class="timer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.6V8l2.2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span id="examTimer">00:00</span>
+            </span>
+            <button class="quizbar-exit" id="examExit" type="button">退出</button>
+            <button class="btn btn-small" id="examSubmit" type="button">交卷</button>
+          </div>
+          <div class="quiz-progress" style="position:absolute;left:22px;right:22px;bottom:14px;margin-top:0" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><i id="examProgress"></i></div>
+        </div>
+        <div id="examQuestion"></div>
+        <div class="runner-nav">
+          <button class="btn btn-tinted" id="examPrev" type="button">上一题</button>
+          <button class="btn btn-primary" id="examNext" type="button">下一题</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="examResult" hidden tabindex="-1"></div>
+  </section>
+
+  <!-- ================= Practice ================= -->
+  <section class="view" id="view-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+    <div id="practiceIntro">
+      <section class="hero">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow">刷题模式 · 十题一组</p>
+            <h1>十题一组，<br><em>把每个知识点练熟</em>。</h1>
+            <p class="hero-lead">每组随机抽取 10 题，答完一题立即判分并展示解析。十题结束马上出本轮得分，答错的题自动收录到错题本。</p>
+            <ul class="hero-points">
+              <li>每组 10 题</li>
+              <li>单题即时判分</li>
+              <li>错题自动收录</li>
+              <li>结束即出分</li>
+            </ul>
+            <div class="hero-actions">
+              <button class="btn btn-hero" id="practiceStart" type="button">开始刷题 →</button>
+              <button class="btn btn-hero-ghost" type="button" data-view="wrong">查看错题本</button>
+            </div>
+          </div>
+          <aside class="hero-card" aria-label="练习规则">
+            <div class="hero-card-head"><span>练习规则</span><span class="hero-card-badge">即时反馈</span></div>
+            <div class="hero-rows">
+              <div class="hero-row"><span>每组题量</span><b>10 题</b></div>
+              <div class="hero-row"><span>判分方式</span><b>答完即判</b></div>
+              <div class="hero-row"><span>错题处理</span><b>自动收录</b></div>
+              <div class="hero-row total"><span>本轮结束</span><b>立即出分</b></div>
+            </div>
+            <div class="hero-card-foot">单选 4 · 判断 3 · 多选 3，随机组题</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">刷题方式</p>
+            <h2>小步快跑，边做边记</h2>
+          </div>
+          <p class="section-desc">比整套模拟更轻量。每题确认后立即看到对错与解析，适合利用碎片时间反复练。</p>
+        </div>
+        <div class="step-grid">
+          <article class="step-card"><div class="step-no">01 / 十题</div><h3>一组十题</h3><p>每次随机抽取 10 题，题型混合，避免一次刷太久。</p></article>
+          <article class="step-card"><div class="step-no">02 / 即时</div><h3>答完即判</h3><p>确认答案后马上显示正确答案和备注，不用等到最后。</p></article>
+          <article class="step-card"><div class="step-no">03 / 沉淀</div><h3>错题入库</h3><p>答错的题自动按产品分类进入错题本，十题结束立即出分。</p></article>
+        </div>
+      </section>
+    </div>
+
+    <div id="practiceRunner" hidden>
+      <div class="quiz-shell">
+        <div class="quizbar">
+          <div class="quizbar-main">
+            <p class="eyebrow">刷题模式</p>
+            <div class="quizbar-line"><b id="practicePos">第 1 / 10 题</b><span id="practiceCorrect">已答对 0 题</span></div>
+          </div>
+          <div class="quizbar-meta">
+            <span class="timer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.6V8l2.2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span id="practiceTimer">00:00</span>
+            </span>
+            <button class="quizbar-exit" id="practiceExit" type="button">退出</button>
+          </div>
+          <div class="quiz-progress" style="position:absolute;left:22px;right:22px;bottom:14px;margin-top:0" role="progressbar" aria-label="练习进度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="practiceProgress"></i></div>
+        </div>
+        <div id="practiceQuestion"></div>
+        <div class="feedback" id="practiceFeedback" hidden></div>
+        <div class="runner-nav">
+          <button class="btn btn-primary" id="practiceCheck" type="button" disabled>确认答案</button>
+          <button class="btn btn-primary" id="practiceNext" type="button" hidden>下一题</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="practiceResult" hidden tabindex="-1"></div>
+  </section>
+
+  <!-- ================= Wrong book ================= -->
+  <section class="view" id="view-wrong" role="tabpanel" aria-labelledby="tab-wrong" hidden>
+    <div id="wrongIntro">
+      <section class="hero hero-compact">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow">错题本 · 自动归类</p>
+            <h1>错过的题，<br><em>再练一次</em>。</h1>
+            <p class="hero-lead">随机测试和刷题模式中的错题会自动按产品分类收录。重温时答对，立即从错题本移除；答错则继续保留。</p>
+            <ul class="hero-points">
+              <li>自动收录</li>
+              <li>按产品分类</li>
+              <li>答对即移除</li>
+              <li>答错保留</li>
+            </ul>
+            <div class="hero-actions">
+              <button class="btn btn-hero" id="wrongHeroStart" type="button">开始重温 →</button>
+              <button class="btn btn-hero-ghost" type="button" data-view="practice">去刷题</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrong-stats" aria-label="错题统计">
+        <div class="wrong-stat"><span class="label">待复习错题</span><b id="heroWrongTotal">0</b><small>道</small></div>
+        <div class="wrong-stat"><span class="label">覆盖分类</span><b id="heroWrongCats">0</b><small>个</small></div>
+        <div class="wrong-stat"><span class="label">累计错误</span><b id="wrongTotalCount">0</b><small>次</small></div>
+        <div class="wrong-stat"><span class="label">最近添加</span><b id="heroWrongLast" class="date">—</b></div>
+      </div>
+
+      <div id="wrongContent">
+        <section class="home-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">错题清单</p>
+              <h2 id="wrongTitle">全部错题</h2>
+            </div>
+            <div class="wrong-controls">
+              <div class="segmented" id="reviewLimitSeg" role="group" aria-label="重温题量">
+                <button type="button" data-limit="10">10 题</button>
+                <button type="button" data-limit="20">20 题</button>
+                <button type="button" data-limit="all">全部</button>
+              </div>
+              <button class="btn btn-primary" id="reviewStart" type="button">开始重温</button>
+            </div>
+          </div>
+          <div class="filter-row" id="wrongFilters"></div>
+          <div id="wrongList"></div>
+        </section>
+      </div>
+
+      <div id="wrongEmpty" hidden>
+        <section class="empty-state">
+          <div class="empty-mark" aria-hidden="true">✓</div>
+          <h2>错题本还是空的</h2>
+          <p>在随机测试或刷题模式中答错的题，会自动按产品分类收录到这里。重温答对后，就会从错题本移除。</p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" type="button" data-view="exam">去做随机 50 题</button>
+            <button class="btn btn-tinted" type="button" data-view="practice">去刷 10 题</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="reviewRunner" hidden>
+      <div class="quiz-shell">
+        <div class="quizbar">
+          <div class="quizbar-main">
+            <p class="eyebrow">重温错题</p>
+            <div class="quizbar-line"><b id="reviewPos">第 1 / 10 题</b><span id="reviewRemoved">已移出 0 题</span></div>
+          </div>
+          <div class="quizbar-meta">
+            <span class="timer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.6V8l2.2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span id="reviewTimer">00:00</span>
+            </span>
+            <button class="quizbar-exit" id="reviewExit" type="button">退出</button>
+          </div>
+          <div class="quiz-progress" style="position:absolute;left:22px;right:22px;bottom:14px;margin-top:0" role="progressbar" aria-label="重温进度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="reviewProgress"></i></div>
+        </div>
+        <div id="reviewQuestion"></div>
+        <div class="feedback" id="reviewFeedback" hidden></div>
+        <div class="runner-nav">
+          <button class="btn btn-primary" id="reviewCheck" type="button" disabled>确认答案</button>
+          <button class="btn btn-primary" id="reviewNext" type="button" hidden>下一题</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reviewResult" hidden tabindex="-1"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="练习模式">
+  <button type="button" class="active" data-view="exam">
+    <span class="tab-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3.8A1.8 1.8 0 0 1 10.8 2h2.4A1.8 1.8 0 0 1 15 3.8v.7M9 10h6M9 14h6M9 18h3"/></svg></span>
+    <span>模拟</span>
+  </button>
+  <button type="button" data-view="practice">
+    <span class="tab-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l9-12h-6.5L13 2Z"/></svg></span>
+    <span>刷题</span>
+  </button>
+  <button type="button" data-view="wrong">
+    <span class="tab-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 13l2 2 4-4"/></svg><span class="tab-badge" data-wrong-badge hidden>0</span></span>
+    <span>错题本</span>
+  </button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  const DATA = {"single":[{"id":"s1","no":1,"type":"single","category":"稀奶油","stem":"蒙牛新国标稀奶油的保质期是多久？","options":[{"key":"A","text":"6个月"},{"key":"B","text":"9个月"},{"key":"C","text":"3个月"},{"key":"D","text":"12个月"}],"answer":["B"],"note":""},{"id":"s2","no":2,"type":"single","category":"稀奶油","stem":"清洁标签稀奶油的脂肪含量是多少？","options":[{"key":"A","text":"0.35"},{"key":"B","text":"0.36"},{"key":"C","text":"0.37"},{"key":"D","text":"0.38"}],"answer":["D"],"note":""},{"id":"s3","no":3,"type":"single","category":"稀奶油","stem":"稀奶油执行的国家标准是？","options":[{"key":"A","text":"GB19646—2025"},{"key":"B","text":"GB19646—2010"},{"key":"C","text":"GB19302—2025"},{"key":"D","text":"GB19644—2024"}],"answer":["A"],"note":""},{"id":"s4","no":4,"type":"single","category":"稀奶油","stem":"GB 19646-2025 规定，稀奶油的乳脂肪含量范围为？","options":[{"key":"A","text":"<10%"},{"key":"B","text":"10%~80%"},{"key":"C","text":">80%"},{"key":"D","text":"<99.8%"}],"answer":["B"],"note":""},{"id":"s5","no":5,"type":"single","category":"稀奶油","stem":"以下关于奶油与稀奶油的脂肪含量界定标准正确的是？","options":[{"key":"A","text":"稀奶油脂肪含量≥80%"},{"key":"B","text":"奶油脂肪含量≥50%"},{"key":"C","text":"奶油脂肪含量≥80%"},{"key":"D","text":"二者无脂肪含量区分"}],"answer":["C"],"note":"奶油脂肪≥80%，稀奶油为10%~80%"},{"id":"s6","no":6,"type":"single","category":"稀奶油","stem":"稀奶油颜色的主要决定因素是？","options":[{"key":"A","text":"添加剂种类"},{"key":"B","text":"会受到其内在脂肪性质和乳牛品种、泌乳期季节的影响。"},{"key":"C","text":"包装材质"},{"key":"D","text":"储存温度"}],"answer":["B"],"note":""},{"id":"s7","no":7,"type":"single","category":"稀奶油","stem":"国标中稀奶油主要依据哪项指标进行核心分类？","options":[{"key":"A","text":"蛋白质含量"},{"key":"B","text":"水分含量"},{"key":"C","text":"脂肪含量"},{"key":"D","text":"添加剂种类"}],"answer":["C"],"note":""},{"id":"s8","no":8,"type":"single","category":"稀奶油","stem":"UHT 稀奶油的定义是采用哪种杀菌工艺生产的稀奶油？","options":[{"key":"A","text":"巴氏低温杀菌"},{"key":"B","text":"超高温瞬时杀菌"},{"key":"C","text":"煮沸杀菌"},{"key":"D","text":"微波杀菌"}],"answer":["B"],"note":""},{"id":"s9","no":9,"type":"single","category":"稀奶油","stem":"以下不属于稀奶油按体系分类的是？","options":[{"key":"A","text":"水包油型"},{"key":"B","text":"油包水型"},{"key":"C","text":"固态脂肪型"},{"key":"D","text":"复合乳化体系"}],"answer":["C"],"note":"体系分类为：水包油型、油包水型、复合乳化体系"},{"id":"s10","no":10,"type":"single","category":"稀奶油","stem":"均质工艺对稀奶油的主要作用是？","options":[{"key":"A","text":"提升甜度"},{"key":"B","text":"细化脂肪球、提升体系稳定性、改善口感"},{"key":"C","text":"增加脂肪含量"},{"key":"D","text":"改变颜色"}],"answer":["B"],"note":""},{"id":"s11","no":11,"type":"single","category":"稀奶油","stem":"UHT 工艺对稀奶油产品的主要影响不包括？","options":[{"key":"A","text":"延长货架期"},{"key":"B","text":"提升体系稳定性"},{"key":"C","text":"彻底改变乳脂结构无法打发"},{"key":"D","text":"杀灭有害微生物"}],"answer":["C"],"note":""},{"id":"s12","no":12,"type":"single","category":"稀奶油","stem":"清洁标签稀奶油的核心定义是？","options":[{"key":"A","text":"添加多种人工合成添加剂"},{"key":"B","text":"配料简单、使用天然原料 / 天然添加剂、无人工合成化学添加"},{"key":"C","text":"脂肪含量 100%"},{"key":"D","text":"仅可用于冷藏产品"}],"answer":["B"],"note":""},{"id":"s13","no":13,"type":"single","category":"稀奶油","stem":"稀奶油打发率与塑性硬度的关系一般为？","options":[{"key":"A","text":"打发率越高，塑性硬度越低"},{"key":"B","text":"打发率适中时，塑性硬度最佳；过度打发硬度异常、易断裂"},{"key":"C","text":"无任何关联"},{"key":"D","text":"打发率越低，硬度越高"}],"answer":["B"],"note":""},{"id":"s14","no":14,"type":"single","category":"稀奶油","stem":"影响稀奶油风味和成本的核心成分是？","options":[{"key":"A","text":"水分"},{"key":"B","text":"乳脂肪，乳脂含量决定风味、原料成本"},{"key":"C","text":"色素"},{"key":"D","text":"香精"}],"answer":["B"],"note":""},{"id":"s15","no":15,"type":"single","category":"马苏里拉","stem":"原制马苏里拉执行的国家标准是？","options":[{"key":"A","text":"GB 5420-2021"},{"key":"B","text":"GB 5420-2010"},{"key":"C","text":"GB 25192-2022"},{"key":"D","text":"GB 25192-2010"}],"answer":["A"],"note":""},{"id":"s16","no":16,"type":"single","category":"马苏里拉","stem":"马苏里拉奶酪核心生产工艺特有工序是？","options":[{"key":"A","text":"低温发酵"},{"key":"B","text":"高压均质"},{"key":"C","text":"热烫拉伸"},{"key":"D","text":"喷雾干燥"}],"answer":["C"],"note":""},{"id":"s17","no":17,"type":"single","category":"马苏里拉","stem":"天然马苏里拉与再制马苏里拉最根本的区别是？","options":[{"key":"A","text":"价格高低"},{"key":"B","text":"包装形态"},{"key":"C","text":"销售渠道"},{"key":"D","text":"原料与生产工艺、法规归类不同"}],"answer":["D"],"note":""},{"id":"s18","no":18,"type":"single","category":"马苏里拉","stem":"天然马苏里拉奶酪在国标中的核心归类为？","options":[{"key":"A","text":"再制干酪"},{"key":"B","text":"天然干酪"},{"key":"C","text":"植物奶酪"},{"key":"D","text":"鲜乳饮品"}],"answer":["B"],"note":""},{"id":"s19","no":19,"type":"single","category":"马苏里拉","stem":"决定马苏里拉融化、拉丝性能最关键的两个指标是？","options":[{"key":"A","text":"色素、奶源"},{"key":"B","text":"乳脂肪、酪蛋白"},{"key":"C","text":"食品添加剂、工艺"},{"key":"D","text":"包装、储存温度"}],"answer":["B"],"note":""},{"id":"s20","no":20,"type":"single","category":"马苏里拉","stem":"马苏里拉独有工艺“热烫拉伸”的核心作用是？","options":[{"key":"A","text":"杀菌"},{"key":"B","text":"增加水分"},{"key":"C","text":"形成定向蛋白结构，赋予拉丝特性"},{"key":"D","text":"提升甜度"}],"answer":["C"],"note":""},{"id":"s21","no":21,"type":"single","category":"马苏里拉","stem":"马苏里拉奶酪的咸味主要来源是？","options":[{"key":"A","text":"人工香精"},{"key":"B","text":"原料奶自带"},{"key":"C","text":"添加剂"},{"key":"D","text":"工艺加盐（盐水浸泡 / 干盐添加）"}],"answer":["D"],"note":""},{"id":"s22","no":22,"type":"single","category":"马苏里拉","stem":"马苏里拉拉丝性优劣的直观评估方式是？","options":[{"key":"A","text":"看包装"},{"key":"B","text":"加热拉伸，观察拉丝长度、连续性、断裂状态"},{"key":"C","text":"称重对比"},{"key":"D","text":"闻气味"}],"answer":["B"],"note":""},{"id":"s23","no":23,"type":"single","category":"马苏里拉","stem":"添加凝乳酶的核心目的是？","options":[{"key":"A","text":"调味"},{"key":"B","text":"分解酪蛋白，使牛乳凝固形成凝乳块"},{"key":"C","text":"调节 pH"},{"key":"D","text":"延长保质期"}],"answer":["B"],"note":""},{"id":"s24","no":24,"type":"single","category":"马苏里拉","stem":"热烫拉伸前凝乳块的关键控制指标是？","options":[{"key":"A","text":"重量"},{"key":"B","text":"温度"},{"key":"C","text":"盐分"},{"key":"D","text":"pH 值（酸度）"}],"answer":["D"],"note":""},{"id":"s25","no":25,"type":"single","category":"马苏里拉","stem":"全脂马苏里拉相比部分脱脂马苏里拉，特性为？","options":[{"key":"A","text":"奶香更浓、烘烤易出油、拉丝更好"},{"key":"B","text":"脂肪低、不出油、风味平淡"},{"key":"C","text":"水分更高"},{"key":"D","text":"价格更低"}],"answer":["A"],"note":""},{"id":"s26","no":26,"type":"single","category":"马苏里拉","stem":"马苏里拉烘烤褐变不足（颜色苍白），主要原因是？","options":[{"key":"A","text":"烘烤温度偏低、时间不足、糖分 / 美拉德反应底物不足"},{"key":"B","text":"盐分过高"},{"key":"C","text":"水分过低"},{"key":"D","text":"脂肪过多"}],"answer":["A"],"note":""},{"id":"s27","no":27,"type":"single","category":"马苏里拉","stem":"抗结剂（微晶纤维素）添加于切丝马苏里拉防粘连，法规上？","options":[{"key":"A","text":"完全禁止使用"},{"key":"B","text":"合规限量使用，规范添加不改变 “天然干酪” 属性"},{"key":"C","text":"添加后自动变为再制干酪"},{"key":"D","text":"仅零售产品可添加"}],"answer":["B"],"note":""},{"id":"s28","no":28,"type":"single","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭风味调制稀奶油的脂肪含量是多少？","options":[{"key":"A","text":"0.35"},{"key":"B","text":"0.36"},{"key":"C","text":"0.37"},{"key":"D","text":"0.38"}],"answer":["C"],"note":""},{"id":"s29","no":29,"type":"single","category":"马斯卡彭/奶油奶酪","stem":"原制奶油奶酪执行的国家标准是？","options":[{"key":"A","text":"GB 5420-2010"},{"key":"B","text":"GB 5420-2021"},{"key":"C","text":"GB 25192-2022"},{"key":"D","text":"GB 25192-2010"}],"answer":["B"],"note":""},{"id":"s30","no":30,"type":"single","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭奶酪从工艺属性划分，其属于？","options":[{"key":"A","text":"成熟硬质干酪"},{"key":"B","text":"新鲜未成熟软质干酪"},{"key":"C","text":"再制干酪"},{"key":"D","text":"水洗皮成熟干酪"}],"answer":["B"],"note":""},{"id":"s31","no":31,"type":"single","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭调制稀奶油从国标 GB 19646-2025 定义分类，属于？","options":[{"key":"A","text":"稀奶油"},{"key":"B","text":"调制稀奶油"},{"key":"C","text":"奶油"},{"key":"D","text":"无水奶油"}],"answer":["B"],"note":""},{"id":"s32","no":32,"type":"single","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪生产过程中，区别于马斯卡彭的核心工艺是？","options":[{"key":"A","text":"乳酸菌发酵凝乳"},{"key":"B","text":"热烫拉伸"},{"key":"C","text":"长期低温熟化"},{"key":"D","text":"高温离心脱脂"}],"answer":["A"],"note":""},{"id":"s33","no":33,"type":"single","category":"牛奶","stem":"蒙牛纯牛奶的核心优势主要体现在哪一方面？","options":[{"key":"A","text":"包装设计创新"},{"key":"B","text":"奶源与产能优势"},{"key":"C","text":"价格低于市场平均水平"},{"key":"D","text":"拥有全球最多的工厂"}],"answer":["B"],"note":""},{"id":"s34","no":34,"type":"single","category":"牛奶","stem":"10升装牛奶的主要优势是什么？","options":[{"key":"A","text":"更适合家庭日常饮用"},{"key":"B","text":"更适合B端客户工业化操作"},{"key":"C","text":"蛋白含量更高"},{"key":"D","text":"可以常温保存更久"}],"answer":["B"],"note":""},{"id":"s35","no":35,"type":"single","category":"牛奶（饮品）","stem":"“提纯乳”产品的蛋白和脂肪含量分别可达多少？","options":[{"key":"A","text":"5.9g蛋白 / 6.5g脂肪"},{"key":"B","text":"4.0g蛋白 / 3.9g脂肪"},{"key":"C","text":"3.6g蛋白 / 4.0g脂肪"},{"key":"D","text":"3.2g蛋白 / 4.0g脂肪"}],"answer":["A"],"note":""},{"id":"s36","no":36,"type":"single","category":"牛奶（饮品）","stem":"抗酸轻乳在茶饮产品中的作用？","options":[{"key":"A","text":"做果奶耐酸不起絮，同时提供清爽口感透果香"},{"key":"B","text":"提供果味"},{"key":"C","text":"提供饱满口感"},{"key":"D","text":"提供奶感"}],"answer":["A"],"note":"题干主体为轻乳产品（牛奶类）"},{"id":"s37","no":37,"type":"single","category":"牛奶（饮品）","stem":"哪个不是轻乳茶应用配方中的原料？","options":[{"key":"A","text":"茶汤"},{"key":"B","text":"糖浆"},{"key":"C","text":"乳基底"},{"key":"D","text":"咖啡液"}],"answer":["D"],"note":"轻乳茶应用（牛奶类应用）"},{"id":"s38","no":38,"type":"single","category":"牛奶（饮品）","stem":"哪个不是冰勃朗非氢化基底乳系列的产品？","options":[{"key":"A","text":"冰勃朗非氢化基底乳红标"},{"key":"B","text":"冰勃朗非氢化基底乳黄标"},{"key":"C","text":"冰勃朗非氢化基底乳绿标"},{"key":"D","text":"冰勃朗非氢化基底乳蓝标"}],"answer":["D"],"note":"冰勃朗系奶基底系列产品"},{"id":"s39","no":39,"type":"single","category":"牛奶","stem":"普通纯牛奶中的主要碳水化合物是那种？","options":[{"key":"A","text":"乳糖"},{"key":"B","text":"葡萄糖"},{"key":"C","text":"果糖"},{"key":"D","text":"蔗糖"}],"answer":["A"],"note":""},{"id":"s40","no":40,"type":"single","category":"牛奶","stem":"纯牛奶的pH值范围","options":[{"key":"A","text":"6.0-7.0"},{"key":"B","text":"5.0-6.0"},{"key":"C","text":"7.0-8.0"},{"key":"D","text":"8.0-9.0"}],"answer":["A"],"note":""}],"judge":[{"id":"j1","no":1,"type":"judge","category":"稀奶油","stem":"多效搅打稀奶油属于调制稀奶油","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j2","no":2,"type":"judge","category":"稀奶油","stem":"新国标对于稀奶油的定义是：以乳和（或）稀奶油（经发酵或不发酵）为原料，添加或不添加其他原料、食品添加剂和营养强化剂，经加工制成的脂肪含量不小于80.0%产品","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"稀奶油乳脂肪为10%~80%，≥80%为奶油"},{"id":"j3","no":3,"type":"judge","category":"稀奶油","stem":"生乳脂肪分离物（原料稀奶油）是指生牛乳经离心分离后的含脂肪部分（不添加任何其他原料或食品添加剂），经巴氏杀菌预处理后的物料","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j4","no":4,"type":"judge","category":"稀奶油","stem":"稀奶油液态结构本质是脂肪球分散在水相中的乳化体系","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j5","no":5,"type":"judge","category":"稀奶油","stem":"稀奶油打发速度越快，打发效果和泡沫稳定性一定越好","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"打发速度需相应调整，过快反而影响打发效果"},{"id":"j6","no":6,"type":"judge","category":"稀奶油","stem":"生乳脂肪分离物（原料稀奶油）属于人工合成油脂产品","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"系生牛乳离心分离所得的天然乳脂物料"},{"id":"j7","no":7,"type":"judge","category":"稀奶油","stem":"搅打稀奶油可以直接当作裱花奶油使用，打发性优秀","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j8","no":8,"type":"judge","category":"稀奶油","stem":"乳化剂在稀奶油打发全程都起到稳定泡沫、防止破乳的作用","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j9","no":9,"type":"judge","category":"稀奶油","stem":"稀奶油粘度只会受温度影响，和脂肪球大小无关","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"还受脂肪含量、稳定剂类型、均质强度等影响"},{"id":"j10","no":10,"type":"judge","category":"稀奶油","stem":"开封未打发的稀奶油可以无限次反复冷冻解冻","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"需密封冷藏、24h内使用完毕，不可反复冻融"},{"id":"j11","no":11,"type":"judge","category":"稀奶油","stem":"打发后的稀奶油需现做现用，冷藏环境下最长储存时间不宜超过24小时","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j12","no":12,"type":"judge","category":"马苏里拉","stem":"不同形态马苏里拉（块/碎/条）仅外观不同，适配客户完全一致","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":""},{"id":"j13","no":13,"type":"judge","category":"马苏里拉","stem":"天然马苏里拉生产必须使用标准化工艺，否则品质、性能波动极大","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j14","no":14,"type":"judge","category":"马苏里拉","stem":"凝乳过程中pH值变化会直接影响后续拉伸与拉丝性能","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j15","no":15,"type":"judge","category":"马苏里拉","stem":"热烫拉伸工序完成的判断标准：凝乳块具备良好延展性、可连续拉伸","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j16","no":16,"type":"judge","category":"马苏里拉","stem":"马苏里拉中的盐分仅起到调味作用，无其他功能","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":""},{"id":"j17","no":17,"type":"judge","category":"马苏里拉","stem":"GB 25192-2022规定，干酪制品天然干酪添加量低于50%，禁止标注为再制干酪","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j18","no":18,"type":"judge","category":"马苏里拉","stem":"冷冻储存后的马苏里拉奶酪碎，解冻后依旧可以正常用于披萨烤制，拉丝性能基本无损耗","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j19","no":19,"type":"judge","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭奶酪生产需添加凝乳酶＋乳酸菌双重作用完成凝乳工序","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"马斯卡彭无需乳酸菌发酵凝乳，乳酸菌发酵凝乳是奶油奶酪的工艺"},{"id":"j20","no":20,"type":"judge","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪属于新鲜发酵天然干酪，不具备马苏里拉的拉丝特性","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j21","no":21,"type":"judge","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪的酸度主要由乳酸菌发酵产生","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j22","no":22,"type":"judge","category":"马斯卡彭/奶油奶酪","stem":"再制奶油奶酪货架期通常长于普通天然新鲜奶油奶酪","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j23","no":23,"type":"judge","category":"牛奶（饮品）","stem":"做咖啡拿铁饮品时牛奶添加量可达70%","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j24","no":24,"type":"judge","category":"牛奶","stem":"本土纯牛奶组分及典型含量是脂肪（3.6~3.7%），蛋白质（3.2%），碳水（4.5%）","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j25","no":25,"type":"judge","category":"牛奶","stem":"牛奶中的蛋白由80%酪蛋白+20%乳清蛋白组成","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j26","no":26,"type":"judge","category":"牛奶","stem":"牛奶的甜感主要来自乳糖或半乳糖","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j27","no":27,"type":"judge","category":"牛奶（面包）","stem":"面包用100%纯牛奶打面会影响面筋形成","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j28","no":28,"type":"judge","category":"牛奶","stem":"贮藏和销售环境不会影响热处理工艺的选择","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":"题干未写明产品，属牛奶热处理工艺知识"},{"id":"j29","no":29,"type":"judge","category":"牛奶","stem":"pH值变化对牛乳的影响是pH降低时酪蛋白易沉淀，影响杀菌效果和产品质地","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j30","no":30,"type":"judge","category":"牛奶","stem":"热处理方式的目的杀灭或控制微生物，保证食品安全和货架期。热处理的方法是巴氏、UHT、容器内灭菌","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":"牛奶热处理工艺知识（巴杀/UHT）"},{"id":"j31","no":31,"type":"judge","category":"牛奶","stem":"现在的UHT杀菌工艺可达商业无菌，但不是绝对无菌","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":"牛奶热处理工艺知识（巴杀/UHT）"},{"id":"j32","no":32,"type":"judge","category":"牛奶","stem":"巴杀（巴氏杀菌）与UHT（超高温瞬时灭菌）核心区别在于热处理强度：巴杀是低温温和杀菌（72–85℃/15–30秒），UHT是超高温彻底灭菌（135–150℃/2–8秒）","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":"牛奶热处理工艺知识（巴杀/UHT）"},{"id":"j33","no":33,"type":"judge","category":"奶基底/乳基底","stem":"乳基底具有高蛋白、高油脂含量的特点，在应用中有效补充普通牛乳在蛋白质和脂肪方面的不足，使饮品咖啡在饮用时口感更顺滑饱满，香气更丰富","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j34","no":34,"type":"judge","category":"奶基底/乳基底","stem":"“非氢化”乳基底是指使用的油脂区别于植脂末使用的氢化植物油，选用由非氢化工艺如酯交换、油脂分提等工艺制成的油脂制品，兼具良好的风味口感和消费者健康需求","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j35","no":35,"type":"judge","category":"奶基底/乳基底","stem":"常见的基底乳风味测试方式是按一定比例搭配鲜奶、茶汤等制成奶茶并配合相应的饮品专用吸管进行品评","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j36","no":36,"type":"judge","category":"奶基底/乳基底","stem":"由于乳基底脂肪、蛋白、盐都偏高，茶饮乳基底不建议直接使用，需要用茶汤适当稀释后使用","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j37","no":37,"type":"judge","category":"奶基底/乳基底","stem":"乳基底的主要配料是水、植物油、生牛乳（浓缩乳）、白砂糖、食用盐、乳化剂、酸度调节剂、胶体、香精等","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j38","no":38,"type":"judge","category":"奶基底/乳基底","stem":"乳基底的作用是饮品中替代牛乳，提供口感与奶味的专业乳品，分为咖啡专用乳基底、茶饮专用乳基底","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j39","no":39,"type":"judge","category":"奶基底/乳基底","stem":"纯乳脂乳基底的特点是产品乳脂感强，但后端会厚实压部分茶香","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["A"],"note":""},{"id":"j40","no":40,"type":"judge","category":"奶基底/乳基底","stem":"普通乳基底是可以应用于全部现制饮品","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":["B"],"note":""}],"multi":[{"id":"m1","no":1,"type":"multi","category":"稀奶油","stem":"稀奶油颜色及决定因素","options":[{"key":"A","text":"稀奶油颜色为乳白色"},{"key":"B","text":"与奶牛饲料中的β-胡萝卜素含量有关"},{"key":"C","text":"中国奶源普遍偏白"},{"key":"D","text":"也会受到其内在脂肪性质和乳牛品种、泌乳期季节的影响"}],"answer":["A","B","C","D"],"note":""},{"id":"m2","no":2,"type":"multi","category":"稀奶油","stem":"稀奶油国标解读","options":[{"key":"A","text":"新国标稀奶油：以生乳为原料，分离出的含脂肪的部分，添加或不添加食品添加剂。"},{"key":"B","text":"脂肪含量10~80g/100g"},{"key":"C","text":"调制稀奶油：以生乳、稀奶油、奶油、无水奶油中的一种或多种为主要原料,添加其他原料(非乳脂肪除外)、食品添加剂、营养强化剂中的一种或多种。"}],"answer":["A","B","C"],"note":""},{"id":"m3","no":3,"type":"multi","category":"稀奶油","stem":"清洁标签稀奶油的定义","options":[{"key":"A","text":"“是一种配料天然、少添加、标签简洁的食品标签形式”"},{"key":"B","text":"原料、复合配料及复配食品添加剂不应有"},{"key":"C","text":"防腐剂、人工合成香料、人工合成着色剂、甜味剂、漂白剂"}],"answer":["A","B","C"],"note":""},{"id":"m4","no":4,"type":"multi","category":"稀奶油","stem":"清洁标签的食品添加剂数量","options":[{"key":"A","text":"食品添加剂总数≤3"},{"key":"B","text":"营养强化剂、酶制剂、加工助剂不计入数量限制"},{"key":"C","text":"同一功能添加剂（着色剂、抗氧化剂）比例之和不应超过1"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m5","no":5,"type":"multi","category":"稀奶油","stem":"清洁标签的标签标识注意事项","options":[{"key":"A","text":"不得使用“不添加”“不使用”等"},{"key":"B","text":"需标识常见过敏原"},{"key":"C","text":"在配料表中或临近位置"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m6","no":6,"type":"multi","category":"稀奶油","stem":"稀奶油中能否标注“零添加”？","options":[{"key":"A","text":"不能"},{"key":"B","text":"除非真的无任何添加剂，否则不能标注"},{"key":"C","text":"清洁标签产品可标注“无添加防腐剂、人工香精等”，但不可写“零添加”等"}],"answer":["A","B","C"],"note":""},{"id":"m7","no":7,"type":"multi","category":"稀奶油","stem":"稀奶油的液态结构","options":[{"key":"A","text":"乳液状"},{"key":"B","text":"水包油型（水相和油相）"},{"key":"C","text":"水相：水，水溶性蛋白质、维生素、矿物盐等。 油相：脂肪球"}],"answer":["A","B","C"],"note":""},{"id":"m8","no":8,"type":"multi","category":"稀奶油","stem":"稀奶油打发率","options":[{"key":"A","text":"纯乳脂范围（200%~300%）"},{"key":"B","text":"动植混脂（较高，可能＞300%）"},{"key":"C","text":"打发率影响因素（脂肪含量、乳化剂、温度、打发速度等因素）"}],"answer":["A","B","C"],"note":""},{"id":"m9","no":9,"type":"multi","category":"稀奶油","stem":"打发基本原理","options":[{"key":"A","text":"将空气注入稀奶油中，形成大量微小气泡"},{"key":"B","text":"搅打破坏脂肪球膜"},{"key":"C","text":"暴露的液态脂肪在低温下凝固，并迁移至气泡表面"},{"key":"D","text":"包裹气泡，形成蓬松稳定的泡沫结构"}],"answer":["A","B","C","D"],"note":""},{"id":"m10","no":10,"type":"multi","category":"稀奶油","stem":"乳脂的结构及其在加工中的稳定性问题","options":[{"key":"A","text":"以小球体的形式分散在含有蛋白质、乳糖和矿物质的脱脂奶中"},{"key":"B","text":"由甘油三酯和乳脂肪球膜组成，乳脂肪球膜能够稳定并保护乳脂。"},{"key":"C","text":"加工过程球膜易破裂导致乳液不稳定。所以需要乳化剂、稳定剂的添加"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m11","no":11,"type":"multi","category":"稀奶油","stem":"乳化剂的作用及常见乳化剂","options":[{"key":"A","text":"让水相和油相更好的融合"},{"key":"B","text":"降低油/水界面张力+增强体系稳定性+协助打发"},{"key":"C","text":"常见：磷脂 、单双脂肪酸甘油酯、蒸馏单脂肪酸甘油酯"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m12","no":12,"type":"multi","category":"稀奶油","stem":"乳化剂在搅打稀奶油各个阶段的作用","options":[{"key":"A","text":"货架期稳定性：乳脂稳定性（乳化）、蛋白稳定性（保护蛋白）。"},{"key":"B","text":"应用打发效果：迅速破坏稳定体系（破乳）、提高打发率（促晶）。"}],"answer":["A","B"],"note":""},{"id":"m13","no":13,"type":"multi","category":"稀奶油","stem":"稳定剂的作用及常见稳定剂","options":[{"key":"A","text":"使食品保持形态和质地稳定"},{"key":"B","text":"常见：黄原胶，卡拉胶，瓜尔胶，羧甲基纤维素钠，微晶纤维素"},{"key":"C","text":"增加液体的粘度（使口感醇厚），强亲水性，有成胶能力"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m14","no":14,"type":"multi","category":"稀奶油","stem":"蛋白质的含量、作用及过量影响","options":[{"key":"A","text":"含量1~3%"},{"key":"B","text":"有乳化作用；在搅打初期有稳定气泡的作用"},{"key":"C","text":"过量蛋白会产生絮凝"}],"answer":["A","B","C"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m15","no":15,"type":"multi","category":"稀奶油","stem":"如何评价稀奶油状态","options":[{"key":"A","text":"是否挂壁"},{"key":"B","text":"倒出过程是否有结块"},{"key":"C","text":"是否变稠"},{"key":"D","text":"快倒完时是否乳清分离"}],"answer":["A","B","C","D"],"note":""},{"id":"m16","no":16,"type":"multi","category":"稀奶油","stem":"温度不当造成的影响","options":[{"key":"A","text":"热伤害：粘稠、结块、打发不细腻甚至无法打发"},{"key":"B","text":"低温冻伤：破坏乳化性、打发成品粗糙、结块、甚至油水分离"}],"answer":["A","B"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m17","no":17,"type":"multi","category":"稀奶油","stem":"稳定性与打发性","options":[{"key":"A","text":"稳定性：无脂肪球局部聚结、无脂肪上浮、抗温度波动性能好、不利于打发"},{"key":"B","text":"打发性：脂肪球局部聚结、货架期问题（结块、变稠、析水）"}],"answer":["A","B"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m18","no":18,"type":"multi","category":"稀奶油","stem":"评价奶油蛋糕整体稳定性，需要考察的维度有","options":[{"key":"A","text":"奶油层是否消泡、分层、流淌"},{"key":"B","text":"蛋糕体是否吸水、软化"},{"key":"C","text":"整体冷藏 / 常温下的保型时长"},{"key":"D","text":"风味醇正、无异味"}],"answer":["A","B","C","D"],"note":"题干未写明产品，属稀奶油知识模块"},{"id":"m19","no":19,"type":"multi","category":"稀奶油","stem":"稀奶油的“粘度”受什么影响？","options":[{"key":"A","text":"脂肪含量"},{"key":"B","text":"稳定剂类型"},{"key":"C","text":"均质强度"}],"answer":["A","B","C"],"note":""},{"id":"m20","no":20,"type":"multi","category":"稀奶油","stem":"下列关于调制稀奶油的说法正确的有？","options":[{"key":"A","text":"仅以生牛乳为主要原料制得的产品"},{"key":"B","text":"以生乳、稀奶油、奶油、无水奶油中的一种或多种为主要原料制得的产品"},{"key":"C","text":"添加其他原料(含非乳脂肪)、食品添加剂、营养强化剂中的一种或多种"},{"key":"D","text":"添加其他原料(非乳脂肪除外)、食品添加剂、营养强化剂中的一种或多种"}],"answer":["B","D"],"note":""},{"id":"m21","no":21,"type":"multi","category":"稀奶油","stem":"稀奶油生产的核心工艺流程包含？","options":[{"key":"A","text":"原料乳验收、离心分离稀奶油层"},{"key":"B","text":"巴氏杀菌/灭菌处理"},{"key":"C","text":"均质、冷却、成熟"},{"key":"D","text":"发酵、凝乳、排乳清"}],"answer":["A","B","C"],"note":"不含发酵、凝乳、排乳清"},{"id":"m22","no":22,"type":"multi","category":"稀奶油","stem":"温度不当对稀奶油造成的负面影响包括？","options":[{"key":"A","text":"温度过低：脂肪过硬，难以打发、打发率低"},{"key":"B","text":"温度过高：脂肪软化，泡沫易坍塌、分层"},{"key":"C","text":"温差过大：体系破乳、析水"},{"key":"D","text":"仅影响颜色，无功能影响"}],"answer":["A","B","C"],"note":""},{"id":"m23","no":23,"type":"multi","category":"稀奶油","stem":"稀奶油与调制稀奶油在国标中的核心定义区别是什么？（原料）","options":[{"key":"A","text":"稀奶油以生乳为原料，添加或不添加食品添加剂"},{"key":"B","text":"调制稀奶油以生乳、稀奶油、奶油、无水奶油中的一种或多种为主要原料，添加其他原料(非乳脂肪除外)、食品添加剂、营养强化剂中的一种或多种"}],"answer":["A","B"],"note":""},{"id":"m24","no":24,"type":"multi","category":"马苏里拉","stem":"原制马苏里拉奶酪的核心优势有哪些？","options":[{"key":"A","text":"清洁标签配方"},{"key":"B","text":"以生牛乳直接发酵"},{"key":"C","text":"应用单体快速冷冻技术"},{"key":"D","text":"应用三段式拉伸工艺"}],"answer":["A","B","D"],"note":"未应用IQF单体快速冷冻技术"},{"id":"m25","no":25,"type":"multi","category":"马苏里拉","stem":"发酵剂（乳酸菌）在马苏里拉生产中的核心作用是？","options":[{"key":"A","text":"直接拉丝"},{"key":"B","text":"发酵产酸"},{"key":"C","text":"调节 pH"},{"key":"D","text":"奠定风味与凝乳基础"},{"key":"E","text":"防腐"}],"answer":["B","C","D"],"note":"不含直接拉丝、防腐"},{"id":"m26","no":26,"type":"multi","category":"马苏里拉","stem":"发酵剂、凝乳酶在法规中的界定及标签要求","options":[{"key":"A","text":"属于食品加工用酶 / 发酵菌种，属于工艺必需原料"},{"key":"B","text":"标签需按法规要求如实标注（可归类为发酵菌种、凝乳酶）"},{"key":"C","text":"禁止在标签中标注相关名称"},{"key":"D","text":"属于食品添加剂大类强制单独高亮标注"}],"answer":["A","B"],"note":"题干未写明产品，属马苏里拉知识模块"},{"id":"m27","no":27,"type":"multi","category":"马苏里拉","stem":"国标对天然马苏里拉的关键微生物限量要求包含？","options":[{"key":"A","text":"大肠菌群"},{"key":"B","text":"沙门氏菌"},{"key":"C","text":"金黄色葡萄球菌"},{"key":"D","text":"单核细胞增生李斯特氏菌"},{"key":"E","text":"霉菌和酵母"}],"answer":["A","B","C","D","E"],"note":""},{"id":"m28","no":28,"type":"multi","category":"马苏里拉","stem":"简述天然马苏里拉奶酪与再制马苏里拉奶酪的核心区别（原料、工艺、法规、应用）","options":[{"key":"A","text":"（1）原料：天然马苏里拉以生牛乳为原料，再制马苏里拉以天然奶酪为主要原料，可添加其他配料"},{"key":"B","text":"（2）工艺：天然马苏里拉经发酵、凝乳、拉伸制成，工艺简单"},{"key":"C","text":"再制马苏里拉需将天然奶酪融化、杀菌、重新成型，工艺复杂"},{"key":"D","text":"（3）法规：天然马苏里拉属于 “干酪” 类，再制马苏里拉属于 “再制干酪” 类，法规要求不同"}],"answer":["A","B","C","D"],"note":""},{"id":"m29","no":29,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭具有什么市场地位认证？","options":[{"key":"A","text":"国产清洁标签马斯卡彭奶酪开创者"},{"key":"B","text":"清洁标签马斯卡彭风味调制稀奶油开创者"},{"key":"C","text":"国产马斯卡彭风味稀奶油开创者"},{"key":"D","text":"马斯卡彭奶酪开创者"}],"answer":["A","B"],"note":""},{"id":"m30","no":30,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭可以执行的国家标准有？","options":[{"key":"A","text":"GB 5420-2021"},{"key":"B","text":"GB19646—2025"},{"key":"C","text":"GB 25192-2022"},{"key":"D","text":"GB19644—2024"},{"key":"E","text":"GB19302—2025"}],"answer":["A","B"],"note":""},{"id":"m31","no":31,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"马斯卡彭、奶油奶酪的共同工艺特点有？","options":[{"key":"A","text":"无需长时间熟化"},{"key":"B","text":"含水量高于硬质干酪"},{"key":"C","text":"成品需全程冷冻储存"},{"key":"D","text":"保质期短，需低温冷藏"}],"answer":["A","B","D"],"note":""},{"id":"m32","no":32,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪标准风味主体为？","options":[{"key":"A","text":"柔和乳香"},{"key":"B","text":"淡淡发酵酸香"},{"key":"C","text":"浓烈酸腐味"},{"key":"D","text":"甜味为主"}],"answer":["A","B"],"note":""},{"id":"m33","no":33,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"生产奶油奶酪所用发酵剂，主要作用是？","options":[{"key":"A","text":"发酵产酸"},{"key":"B","text":"形成独特发酵风味"},{"key":"C","text":"辅助凝乳"},{"key":"D","text":"提升粘度"}],"answer":["A","B","C"],"note":""},{"id":"m34","no":34,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪软化过度（温度过高），制作芝士蛋糕易出现的问题是？","options":[{"key":"A","text":"油水分离"},{"key":"B","text":"成品组织粗糙"},{"key":"C","text":"易塌陷"},{"key":"D","text":"风味更佳"}],"answer":["A","B","C"],"note":""},{"id":"m35","no":35,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"造成奶油奶酪分层、析油、析水的原因有？","options":[{"key":"A","text":"储运温度剧烈波动"},{"key":"B","text":"反复冷冻解冻"},{"key":"C","text":"加工均质不充分"},{"key":"D","text":"开封后长时间敞口存放"}],"answer":["A","B","C","D"],"note":""},{"id":"m36","no":36,"type":"multi","category":"马斯卡彭/奶油奶酪","stem":"奶油奶酪生产过程中，核心工序包含？","options":[{"key":"A","text":"原料乳标准化、巴氏杀菌"},{"key":"B","text":"接种发酵、凝乳"},{"key":"C","text":"排乳清、均质、灌装"},{"key":"D","text":"盐渍、热烫拉伸"}],"answer":["A","B","C"],"note":"不含盐渍、热烫拉伸"},{"id":"m37","no":37,"type":"multi","category":"牛奶","stem":"蒙牛纯牛奶的竞争优势有哪些？","options":[{"key":"A","text":"品质好"},{"key":"B","text":"品牌力强"},{"key":"C","text":"奶源稳定"},{"key":"D","text":"产品线全"},{"key":"E","text":"技术服务支持好"},{"key":"F","text":"供应链高效"}],"answer":["A","B","C","D","E","F"],"note":""},{"id":"m38","no":38,"type":"multi","category":"牛奶（饮品）","stem":"茶饮品牌送样测试牛奶样品，需要重点关注客户哪些方面的测试反馈？","options":[{"key":"A","text":"口感厚薄接近或有差异"},{"key":"B","text":"顺滑度好或差"},{"key":"C","text":"透或不透茶香"}],"answer":["A","B","C"],"note":"牛奶样品送样测试"},{"id":"m39","no":39,"type":"multi","category":"牛奶","stem":"影响牛奶热处理效果的因素","options":[{"key":"A","text":"微生物"},{"key":"B","text":"初始微生物含量"},{"key":"C","text":"贮藏和销售环境"},{"key":"D","text":"pH值"},{"key":"E","text":"水分活度"}],"answer":["A","B","C","D","E"],"note":"题干未写明产品，属牛奶热处理工艺知识"},{"id":"m40","no":40,"type":"multi","category":"牛奶","stem":"巴氏杀菌的主要控制对象是哪些？","options":[{"key":"A","text":"温度"},{"key":"B","text":"时间"},{"key":"C","text":"品种"}],"answer":["A","B"],"note":"牛奶巴氏杀菌工艺"}]};
+  const TYPE_ORDER = ["single", "judge", "multi"];
+  const TYPE_META = {
+    single: { label: "单选题" },
+    judge: { label: "判断题" },
+    multi: { label: "多选题" }
+  };
+  const ALL = TYPE_ORDER.flatMap(function(type){ return DATA[type]; });
+  const BY_ID = {};
+  ALL.forEach(function(q){ BY_ID[q.id] = q; });
+  const CATEGORY_ORDER = [];
+  const CATEGORY_COUNTS = {};
+  ALL.forEach(function(q){
+    if(!CATEGORY_COUNTS[q.category]){
+      CATEGORY_ORDER.push(q.category);
+      CATEGORY_COUNTS[q.category] = 0;
+    }
+    CATEGORY_COUNTS[q.category] += 1;
+  });
+
+  const STORE_KEY = "dairy-product-quiz-wrongbook-v1";
+  const $ = function(sel, root){ return (root || document).querySelector(sel); };
+  const $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  const exam = { stage: "intro", qs: [], idx: 0, answers: {}, startedAt: 0, elapsed: 0, timer: null };
+  const practice = { stage: "intro", qs: [], idx: 0, answers: {}, results: {}, checked: false, startedAt: 0, elapsed: 0, timer: null };
+  const reviewState = { active: false, stage: "idle", qs: [], idx: 0, answers: {}, results: {}, checked: false, removed: 0, limit: 10, startedAt: 0, elapsed: 0, timer: null };
+
+  let activeView = "exam";
+  let wrongFilter = "all";
+  let reviewLimit = 10;
+  let wrongBook = loadWrongBook();
+
+  /* ---------- Utilities ---------- */
+  function esc(value){
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function pad(n){ return n < 10 ? "0" + n : String(n); }
+  function formatTime(sec){ return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60); }
+  function formatDate(ts){
+    if(!ts) return "—";
+    try{ return new Date(ts).toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" }); }
+    catch(e){ return "—"; }
+  }
+  function shuffle(list){
+    const a = list.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sample(list, n){ return shuffle(list).slice(0, Math.min(n, list.length)); }
+  function selectedOf(map, id){ return map[id] || []; }
+  function isCorrect(q, keys){
+    if(!keys || keys.length !== q.answer.length) return false;
+    return keys.slice().sort().join("") === q.answer.slice().sort().join("");
+  }
+  function answerLabel(q){
+    if(q.type === "judge"){
+      const opt = q.options.find(function(o){ return o.key === q.answer[0]; });
+      return q.answer[0] + (opt ? "（" + opt.text + "）" : "");
+    }
+    return q.answer.join("、");
+  }
+  function verdict(pct){
+    if(pct >= 90) return "表现出色，产品知识掌握扎实";
+    if(pct >= 80) return "整体良好，个别知识点可再巩固";
+    if(pct >= 70) return "基本合格，建议重点复习错题";
+    return "需要加强，建议系统复习后再测";
+  }
+
+  /* ---------- Wrong book storage ---------- */
+  function loadWrongBook(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return {};
+      const parsed = JSON.parse(raw);
+      const source = parsed && parsed.items ? parsed.items : parsed;
+      const clean = {};
+      Object.keys(source || {}).forEach(function(id){
+        if(!BY_ID[id]) return;
+        const item = source[id] || {};
+        clean[id] = {
+          count: Math.max(1, Number(item.count) || 1),
+          lastAt: Number(item.lastAt) || Date.now()
+        };
+      });
+      return clean;
+    }catch(e){ return {}; }
+  }
+  function saveWrongBook(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, items: wrongBook })); }
+    catch(e){ /* localStorage may be unavailable on file:// */ }
+  }
+  function wrongEntries(){
+    return Object.keys(wrongBook).map(function(id){
+      const q = BY_ID[id];
+      return q ? { q: q, count: wrongBook[id].count, lastAt: wrongBook[id].lastAt } : null;
+    }).filter(Boolean);
+  }
+  function addWrong(id){
+    const prev = wrongBook[id];
+    wrongBook[id] = { count: (prev ? prev.count : 0) + 1, lastAt: Date.now() };
+    saveWrongBook();
+    syncWrongUI();
+    refreshWrongIfVisible();
+  }
+  function removeWrong(id){
+    if(!wrongBook[id]) return;
+    delete wrongBook[id];
+    saveWrongBook();
+    syncWrongUI();
+    refreshWrongIfVisible();
+  }
+  function syncWrongUI(){
+    const n = Object.keys(wrongBook).length;
+    $$("[data-wrong-badge]").forEach(function(el){
+      el.textContent = n;
+      el.hidden = n === 0;
+    });
+    updateWrongHero();
+  }
+  function updateWrongHero(){
+    const entries = wrongEntries();
+    const cats = {};
+    let last = 0;
+    let totalErrors = 0;
+    entries.forEach(function(entry){
+      cats[entry.q.category] = true;
+      totalErrors += entry.count;
+      if(entry.lastAt > last) last = entry.lastAt;
+    });
+    const totalEl = $("#heroWrongTotal");
+    if(totalEl){ totalEl.textContent = entries.length; }
+    const catEl = $("#heroWrongCats");
+    if(catEl){ catEl.textContent = Object.keys(cats).length; }
+    const lastEl = $("#heroWrongLast");
+    if(lastEl){ lastEl.textContent = last ? formatDate(last) : "—"; }
+    const countEl = $("#wrongTotalCount");
+    if(countEl){ countEl.textContent = totalErrors; }
+    const start = $("#wrongHeroStart");
+    if(start){
+      start.disabled = entries.length === 0;
+      start.textContent = entries.length ? "开始重温 →" : "暂无可重温";
+    }
+  }
+
+  /* ---------- Timer ---------- */
+  function startTimer(state, node){
+    stopTimer(state);
+    state.startedAt = Date.now();
+    state.elapsed = 0;
+    if(node) node.textContent = "00:00";
+    state.timer = setInterval(function(){
+      if(!state.startedAt) return;
+      state.elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+      if(node) node.textContent = formatTime(state.elapsed);
+    }, 1000);
+  }
+  function stopTimer(state){
+    if(state.timer){ clearInterval(state.timer); state.timer = null; }
+    if(state.startedAt){ state.elapsed = Math.floor((Date.now() - state.startedAt) / 1000); }
+  }
+
+  /* ---------- Shared question rendering ---------- */
+  function questionHTML(q, opts){
+    const o = opts || {};
+    const selected = o.selected || [];
+    const checked = !!o.checked;
+    const disabled = !!o.disabled;
+    const position = o.position || null;
+    const status = o.status || "";
+    const extra = o.extraClass ? " " + o.extraClass : "";
+
+    let head = '<div class="q-head">';
+    if(position) head += '<span class="q-pos">第 ' + position + ' 题</span>';
+    head += '<span class="q-kind">' + TYPE_META[q.type].label + '</span>';
+    head += '<span class="q-cat">' + esc(q.category) + '</span>';
+    if(checked && status){
+      head += '<span class="q-status ' + status + '">' + (status === "ok" ? "答对" : "答错") + '</span>';
+    }
+    head += '</div>';
+
+    const options = q.options.map(function(opt){
+      const isSelected = selected.indexOf(opt.key) !== -1;
+      const isRight = q.answer.indexOf(opt.key) !== -1;
+      const classes = ["option"];
+      if(disabled) classes.push("static");
+      if(isSelected) classes.push("selected");
+      if(checked){
+        if(isRight) classes.push("correct");
+        else if(isSelected) classes.push("wrong");
+      }
+      const tag = disabled ? "div" : "button";
+      const attrs = disabled ? "" : ' type="button" data-key="' + opt.key + '" aria-pressed="' + (isSelected ? "true" : "false") + '"';
+      return '<' + tag + ' class="' + classes.join(" ") + '"' + attrs + '>' +
+        '<span class="letter">' + opt.key + '</span>' +
+        '<span class="opt-text">' + esc(opt.text) + '</span>' +
+        '<span class="opt-mark" aria-hidden="true"></span>' +
+      '</' + tag + '>';
+    }).join("");
+
+    let explain = "";
+    if(checked){
+      explain = '<div class="explain"><b>正确答案：' + esc(answerLabel(q)) + '</b>' +
+        (q.note ? '<span class="note">' + esc(q.note) + '</span>' : "") +
+      '</div>';
+    }
+
+    return '<article class="q-card' + extra + '" data-qid="' + q.id + '">' + head +
+      '<h2 class="stem">' + esc(q.stem) + '</h2>' +
+      '<div class="options" role="group" aria-label="选项">' + options + '</div>' +
+      explain +
+    '</article>';
+  }
+
+  function paintOptions(container, selected){
+    $$(".option", container).forEach(function(el){
+      if(!el.dataset.key) return;
+      const on = selected.indexOf(el.dataset.key) !== -1;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function toggleSelection(q, current, key){
+    const sel = (current || []).slice();
+    if(q.type === "multi"){
+      const at = sel.indexOf(key);
+      if(at === -1) sel.push(key); else sel.splice(at, 1);
+    }else{
+      if(sel.length === 1 && sel[0] === key) sel.length = 0;
+      else { sel.length = 0; sel.push(key); }
+    }
+    return sel.sort();
+  }
+
+  /* ---------- Stats / results ---------- */
+  function statsHTML(qs, isOk){
+    const map = {};
+    TYPE_ORDER.forEach(function(type){ map[type] = { c: 0, t: 0 }; });
+    qs.forEach(function(q){
+      map[q.type].t += 1;
+      if(isOk(q)) map[q.type].c += 1;
+    });
+    const parts = TYPE_ORDER.filter(function(type){ return map[type].t > 0; }).map(function(type){
+      const row = map[type];
+      const pct = row.t ? Math.round(row.c / row.t * 100) : 0;
+      return '<div class="stat">' +
+        '<span class="stat-label">' + TYPE_META[type].label + '</span>' +
+        '<span class="stat-num">' + row.c + '<small>/ ' + row.t + '</small></span>' +
+        '<span class="bar"><i data-width="' + pct + '"></i></span>' +
+      '</div>';
+    }).join("");
+    return parts ? '<div class="result-stats">' + parts + '</div>' : "";
+  }
+
+  function resultHTML(o){
+    const pct = o.total ? Math.round(o.correct / o.total * 100) : 0;
+    const C = 2 * Math.PI * 52;
+    const offset = C * (1 - pct / 100);
+    return '<section class="result-hero" aria-live="polite">' +
+      '<div class="result-top">' +
+        '<div class="score-ring">' +
+          '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+            '<circle class="ring-bg" cx="60" cy="60" r="52"></circle>' +
+            '<circle class="ring-fg" cx="60" cy="60" r="52" style="--ring-c:' + C + ';--ring-offset:' + offset + ';stroke-dasharray:' + C + ';stroke-dashoffset:' + offset + '"></circle>' +
+          '</svg>' +
+          '<div class="score-val"><strong>' + o.correct + '</strong><span>分</span></div>' +
+        '</div>' +
+        '<div class="result-copy">' +
+          '<p class="eyebrow">' + esc(o.eyebrow || "本轮成绩") + '</p>' +
+          '<h2>' + esc(o.title) + '</h2>' +
+          '<p class="result-meta">' + o.meta + '</p>' +
+          '<div class="result-actions">' + o.actions + '</div>' +
+        '</div>' +
+      '</div>' +
+      (o.stats || "") +
+      (o.note ? '<p class="result-note">' + o.note + '</p>' : "") +
+    '</section>';
+  }
+
+  function animateBars(container){
+    const bars = $$(".bar i", container);
+    if(!bars.length) return;
+    window.setTimeout(function(){
+      bars.forEach(function(el){ el.style.width = (el.dataset.width || 0) + "%"; });
+    }, 80);
+  }
+
+  function wrongReviewHTML(items, answers){
+    if(!items.length) return "";
+    return '<section class="review-section">' +
+      '<div class="section-head"><div><p class="eyebrow">错题回顾</p><h2>这 ' + items.length + ' 道题再看一遍</h2></div>' +
+      '<p class="section-desc">正确答案与备注已展开，建议对照自己的选择复盘。</p></div>' +
+      '<div class="review-list">' + items.map(function(item){
+        return questionHTML(item.q, {
+          selected: answers[item.q.id] || [],
+          checked: true,
+          disabled: true,
+          status: "bad",
+          position: item.pos,
+          extraClass: "review-q"
+        });
+      }).join("") + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- Exam ---------- */
+  function startExam(){
+    exam.qs = shuffle(
+      sample(DATA.single, 17).concat(sample(DATA.judge, 17), sample(DATA.multi, 16))
+    );
+    exam.stage = "doing";
+    exam.idx = 0;
+    exam.answers = {};
+    $("#examIntro").hidden = true;
+    $("#examResult").hidden = true;
+    $("#examResult").innerHTML = "";
+    $("#examRunner").hidden = false;
+    renderExamQuestion("next");
+    startTimer(exam, $("#examTimer"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function renderExamQuestion(dir){
+    const q = exam.qs[exam.idx];
+    if(!q) return;
+    $("#examQuestion").innerHTML = questionHTML(q, {
+      selected: selectedOf(exam.answers, q.id)
+    });
+    const card = $("#examQuestion .q-card");
+    if(card && dir){
+      card.classList.add(dir === "prev" ? "q-in-prev" : "q-in-next");
+    }
+    $("#examPos").textContent = "第 " + (exam.idx + 1) + " / " + exam.qs.length + " 题";
+    updateExamMeta();
+    $("#examPrev").disabled = exam.idx === 0;
+    $("#examNext").textContent = exam.idx === exam.qs.length - 1 ? "交卷" : "下一题";
+  }
+
+  function updateExamMeta(){
+    $("#examAnswered").textContent = "已答 " + Object.keys(exam.answers).length + " 题";
+    const pct = exam.qs.length ? ((exam.idx + 1) / exam.qs.length * 100) : 0;
+    $("#examProgress").style.width = pct + "%";
+    const track = $("#examProgress").parentNode;
+    track.setAttribute("aria-valuenow", String(exam.idx + 1));
+  }
+
+  function chooseExam(key){
+    if(exam.stage !== "doing") return;
+    const q = exam.qs[exam.idx];
+    const selected = toggleSelection(q, selectedOf(exam.answers, q.id), key);
+    if(selected.length) exam.answers[q.id] = selected;
+    else delete exam.answers[q.id];
+    paintOptions($("#examQuestion"), selected);
+    updateExamMeta();
+  }
+
+  function nextExam(){
+    if(exam.idx >= exam.qs.length - 1){ submitExam(); return; }
+    exam.idx += 1;
+    renderExamQuestion("next");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function prevExam(){
+    if(exam.idx <= 0) return;
+    exam.idx -= 1;
+    renderExamQuestion("prev");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function submitExam(){
+    if(exam.stage !== "doing") return;
+    const answered = Object.keys(exam.answers).length;
+    if(answered < exam.qs.length){
+      if(!window.confirm("还有 " + (exam.qs.length - answered) + " 题未作答，确认交卷吗？")) return;
+    }
+    stopTimer(exam);
+    exam.stage = "done";
+    const correct = exam.qs.filter(function(q){ return isCorrect(q, selectedOf(exam.answers, q.id)); }).length;
+    const wrongItems = exam.qs.map(function(q, i){
+      return { q: q, pos: i + 1 };
+    }).filter(function(item){ return !isCorrect(item.q, selectedOf(exam.answers, item.q.id)); });
+    wrongItems.forEach(function(item){ addWrong(item.q.id); });
+    const pct = Math.round(correct / exam.qs.length * 100);
+
+    const actions =
+      '<button class="btn btn-hero" type="button" data-action="exam-again">再抽一套</button>' +
+      '<button class="btn btn-hero-ghost" type="button" data-action="go-wrong">查看错题本</button>' +
+      '<button class="btn btn-hero-plain" type="button" data-action="exam-home">返回</button>';
+
+    const html = resultHTML({
+      eyebrow: "随机 50 题 · 本轮成绩",
+      correct: correct,
+      total: exam.qs.length,
+      title: verdict(pct),
+      meta: "答对 " + correct + " / " + exam.qs.length + " 题 · 正确率 " + pct + "% · 用时 " + formatTime(exam.elapsed),
+      actions: actions,
+      stats: statsHTML(exam.qs, function(q){ return isCorrect(q, selectedOf(exam.answers, q.id)); }),
+      note: wrongItems.length
+        ? "答错的 " + wrongItems.length + " 道题已自动收录进错题本，可在错题本中重温。"
+        : "本次全部答对，错题本没有新增。"
+    }) + wrongReviewHTML(wrongItems, exam.answers);
+
+    $("#examRunner").hidden = true;
+    $("#examResult").innerHTML = html;
+    $("#examResult").hidden = false;
+    $("#examResult").focus({ preventScroll: true });
+    prepareReveals($("#examResult"));
+    animateBars($("#examResult"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function resetExam(){
+    stopTimer(exam);
+    exam.stage = "intro";
+    exam.qs = [];
+    exam.idx = 0;
+    exam.answers = {};
+    $("#examRunner").hidden = true;
+    $("#examResult").hidden = true;
+    $("#examResult").innerHTML = "";
+    $("#examIntro").hidden = false;
+  }
+
+  /* ---------- Practice ---------- */
+  function startPractice(){
+    practice.qs = shuffle(
+      sample(DATA.single, 4).concat(sample(DATA.judge, 3), sample(DATA.multi, 3))
+    );
+    practice.stage = "doing";
+    practice.idx = 0;
+    practice.answers = {};
+    practice.results = {};
+    practice.checked = false;
+    $("#practiceIntro").hidden = true;
+    $("#practiceResult").hidden = true;
+    $("#practiceResult").innerHTML = "";
+    $("#practiceRunner").hidden = false;
+    renderPracticeQuestion("next");
+    startTimer(practice, $("#practiceTimer"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function practiceCorrectCount(){
+    return Object.keys(practice.results).filter(function(id){ return practice.results[id]; }).length;
+  }
+
+  function renderPracticeQuestion(dir){
+    const q = practice.qs[practice.idx];
+    if(!q) return;
+    const selected = selectedOf(practice.answers, q.id);
+    const checked = practice.checked;
+    $("#practiceQuestion").innerHTML = questionHTML(q, {
+      selected: selected,
+      checked: checked,
+      disabled: checked,
+      status: checked ? (practice.results[q.id] ? "ok" : "bad") : ""
+    });
+    const card = $("#practiceQuestion .q-card");
+    if(card && dir){
+      card.classList.add(dir === "prev" ? "q-in-prev" : "q-in-next");
+    }
+    $("#practicePos").textContent = "第 " + (practice.idx + 1) + " / " + practice.qs.length + " 题";
+    $("#practiceCorrect").textContent = "已答对 " + practiceCorrectCount() + " 题";
+    const pct = ((practice.idx + (checked ? 1 : 0)) / practice.qs.length) * 100;
+    $("#practiceProgress").style.width = pct + "%";
+    $("#practiceProgress").parentNode.setAttribute("aria-valuenow", String(practice.idx + (checked ? 1 : 0)));
+
+    $("#practiceCheck").hidden = checked;
+    $("#practiceCheck").disabled = selected.length === 0;
+    $("#practiceNext").hidden = !checked;
+    $("#practiceNext").textContent = practice.idx === practice.qs.length - 1 ? "查看成绩" : "下一题";
+
+    const feedback = $("#practiceFeedback");
+    if(checked){
+      const ok = !!practice.results[q.id];
+      feedback.className = "feedback " + (ok ? "ok" : "bad");
+      feedback.innerHTML = ok
+        ? "<b>答对了。</b>保持这个节奏，继续下一题。"
+        : "<b>答错了。</b>这道题已自动收录进错题本，记得之后重温。";
+      feedback.hidden = false;
+    }else{
+      feedback.hidden = true;
+      feedback.innerHTML = "";
+    }
+  }
+
+  function choosePractice(key){
+    if(practice.checked || practice.stage !== "doing") return;
+    const q = practice.qs[practice.idx];
+    const selected = toggleSelection(q, selectedOf(practice.answers, q.id), key);
+    if(selected.length) practice.answers[q.id] = selected;
+    else delete practice.answers[q.id];
+    paintOptions($("#practiceQuestion"), selected);
+    $("#practiceCheck").disabled = selected.length === 0;
+  }
+
+  function checkPractice(){
+    if(practice.checked || practice.stage !== "doing") return;
+    const q = practice.qs[practice.idx];
+    const selected = selectedOf(practice.answers, q.id);
+    if(!selected.length) return;
+    practice.checked = true;
+    const ok = isCorrect(q, selected);
+    practice.results[q.id] = ok;
+    if(!ok) addWrong(q.id);
+    renderPracticeQuestion();
+    $("#practiceNext").focus({ preventScroll: true });
+  }
+
+  function nextPractice(){
+    if(!practice.checked) return;
+    if(practice.idx >= practice.qs.length - 1){ finishPractice(); return; }
+    practice.idx += 1;
+    practice.checked = false;
+    renderPracticeQuestion("next");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function finishPractice(){
+    stopTimer(practice);
+    practice.stage = "done";
+    const correct = practiceCorrectCount();
+    const pct = Math.round(correct / practice.qs.length * 100);
+    const wrongItems = practice.qs.map(function(q, i){
+      return { q: q, pos: i + 1 };
+    }).filter(function(item){ return !practice.results[item.q.id]; });
+
+    const actions =
+      '<button class="btn btn-hero" type="button" data-action="practice-again">再来一组</button>' +
+      '<button class="btn btn-hero-ghost" type="button" data-action="go-wrong">查看错题本</button>' +
+      '<button class="btn btn-hero-plain" type="button" data-action="practice-home">返回</button>';
+
+    const html = resultHTML({
+      eyebrow: "刷题模式 · 本轮成绩",
+      correct: correct,
+      total: practice.qs.length,
+      title: verdict(pct),
+      meta: "答对 " + correct + " / " + practice.qs.length + " 题 · 正确率 " + pct + "% · 用时 " + formatTime(practice.elapsed),
+      actions: actions,
+      stats: statsHTML(practice.qs, function(q){ return !!practice.results[q.id]; }),
+      note: wrongItems.length
+        ? "本轮答错的 " + wrongItems.length + " 道题已收录进错题本。"
+        : "本轮全部答对，没有新增错题。"
+    }) + wrongReviewHTML(wrongItems, practice.answers);
+
+    $("#practiceRunner").hidden = true;
+    $("#practiceResult").innerHTML = html;
+    $("#practiceResult").hidden = false;
+    $("#practiceResult").focus({ preventScroll: true });
+    prepareReveals($("#practiceResult"));
+    animateBars($("#practiceResult"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function resetPractice(){
+    stopTimer(practice);
+    practice.stage = "intro";
+    practice.qs = [];
+    practice.idx = 0;
+    practice.answers = {};
+    practice.results = {};
+    practice.checked = false;
+    $("#practiceRunner").hidden = true;
+    $("#practiceResult").hidden = true;
+    $("#practiceResult").innerHTML = "";
+    $("#practiceIntro").hidden = false;
+  }
+
+  /* ---------- Review ---------- */
+  function startReview(limit){
+    const pool = wrongEntries().map(function(entry){ return entry.q; });
+    if(!pool.length) return;
+    const n = limit === "all" ? pool.length : Math.min(Number(limit) || 10, pool.length);
+    reviewState.qs = sample(pool, n);
+    reviewState.active = true;
+    reviewState.stage = "doing";
+    reviewState.idx = 0;
+    reviewState.answers = {};
+    reviewState.results = {};
+    reviewState.checked = false;
+    reviewState.removed = 0;
+    reviewState.limit = limit;
+    $("#wrongIntro").hidden = true;
+    $("#reviewResult").hidden = true;
+    $("#reviewResult").innerHTML = "";
+    $("#reviewRunner").hidden = false;
+    renderReviewQuestion("next");
+    startTimer(reviewState, $("#reviewTimer"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function renderReviewQuestion(dir){
+    const q = reviewState.qs[reviewState.idx];
+    if(!q) return;
+    const selected = selectedOf(reviewState.answers, q.id);
+    const checked = reviewState.checked;
+    $("#reviewQuestion").innerHTML = questionHTML(q, {
+      selected: selected,
+      checked: checked,
+      disabled: checked,
+      status: checked ? (reviewState.results[q.id] ? "ok" : "bad") : ""
+    });
+    const card = $("#reviewQuestion .q-card");
+    if(card && dir){
+      card.classList.add(dir === "prev" ? "q-in-prev" : "q-in-next");
+    }
+    $("#reviewPos").textContent = "第 " + (reviewState.idx + 1) + " / " + reviewState.qs.length + " 题";
+    $("#reviewRemoved").textContent = "已移出 " + reviewState.removed + " 题";
+    const pct = ((reviewState.idx + (checked ? 1 : 0)) / reviewState.qs.length) * 100;
+    $("#reviewProgress").style.width = pct + "%";
+    $("#reviewProgress").parentNode.setAttribute("aria-valuenow", String(reviewState.idx + (checked ? 1 : 0)));
+
+    $("#reviewCheck").hidden = checked;
+    $("#reviewCheck").disabled = selected.length === 0;
+    $("#reviewNext").hidden = !checked;
+    $("#reviewNext").textContent = reviewState.idx === reviewState.qs.length - 1 ? "查看结果" : "下一题";
+
+    const feedback = $("#reviewFeedback");
+    if(checked){
+      const ok = !!reviewState.results[q.id];
+      feedback.className = "feedback " + (ok ? "ok" : "bad");
+      feedback.innerHTML = ok
+        ? "<b>答对了。</b>这道题已从错题本移除。"
+        : "<b>答错了。</b>这道题继续保留在错题本，并累计一次错误。";
+      feedback.hidden = false;
+    }else{
+      feedback.hidden = true;
+      feedback.innerHTML = "";
+    }
+  }
+
+  function chooseReview(key){
+    if(reviewState.checked || reviewState.stage !== "doing") return;
+    const q = reviewState.qs[reviewState.idx];
+    const selected = toggleSelection(q, selectedOf(reviewState.answers, q.id), key);
+    if(selected.length) reviewState.answers[q.id] = selected;
+    else delete reviewState.answers[q.id];
+    paintOptions($("#reviewQuestion"), selected);
+    $("#reviewCheck").disabled = selected.length === 0;
+  }
+
+  function checkReview(){
+    if(reviewState.checked || reviewState.stage !== "doing") return;
+    const q = reviewState.qs[reviewState.idx];
+    const selected = selectedOf(reviewState.answers, q.id);
+    if(!selected.length) return;
+    reviewState.checked = true;
+    const ok = isCorrect(q, selected);
+    reviewState.results[q.id] = ok;
+    if(ok){
+      removeWrong(q.id);
+      reviewState.removed += 1;
+    }else{
+      addWrong(q.id);
+    }
+    renderReviewQuestion();
+    $("#reviewNext").focus({ preventScroll: true });
+  }
+
+  function nextReview(){
+    if(!reviewState.checked) return;
+    if(reviewState.idx >= reviewState.qs.length - 1){ finishReview(); return; }
+    reviewState.idx += 1;
+    reviewState.checked = false;
+    renderReviewQuestion("next");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function finishReview(){
+    stopTimer(reviewState);
+    reviewState.active = false;
+    reviewState.stage = "done";
+    const correct = Object.keys(reviewState.results).filter(function(id){ return reviewState.results[id]; }).length;
+    const total = reviewState.qs.length;
+    const pct = Math.round(correct / total * 100);
+    const remaining = Object.keys(wrongBook).length;
+
+    const actions =
+      (remaining > 0 ? '<button class="btn btn-hero" type="button" data-action="review-again">再重温一组</button>' : "") +
+      '<button class="btn btn-hero-ghost" type="button" data-action="review-back">返回错题本</button>';
+
+    $("#reviewRunner").hidden = true;
+    $("#reviewResult").innerHTML = resultHTML({
+      eyebrow: "重温错题 · 本轮结果",
+      correct: correct,
+      total: total,
+      title: remaining === 0 ? "错题本已清空，继续保持" : verdict(pct),
+      meta: "答对 " + correct + " / " + total + " 题 · 已移出 " + reviewState.removed + " 题 · 用时 " + formatTime(reviewState.elapsed),
+      actions: actions,
+      stats: "",
+      note: "本轮答对 " + correct + " 题，已从错题本移除 " + reviewState.removed + " 题；错题本还剩 " + remaining + " 题。"
+    });
+    $("#reviewResult").hidden = false;
+    $("#reviewResult").focus({ preventScroll: true });
+    prepareReveals($("#reviewResult"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function exitReview(force){
+    if(!reviewState.active) return;
+    if(!force && !window.confirm("退出后本轮重温进度将丢失，确定退出吗？")) return;
+    stopTimer(reviewState);
+    reviewState.active = false;
+    reviewState.stage = "idle";
+    $("#reviewRunner").hidden = true;
+    $("#reviewResult").hidden = true;
+    $("#reviewResult").innerHTML = "";
+    $("#wrongIntro").hidden = false;
+    renderWrongBook();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function backToWrong(){
+    reviewState.stage = "idle";
+    $("#reviewResult").hidden = true;
+    $("#reviewResult").innerHTML = "";
+    $("#wrongIntro").hidden = false;
+    renderWrongBook();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  /* ---------- Wrong book rendering ---------- */
+  function entriesByCategory(entries){
+    const map = {};
+    entries.forEach(function(entry){
+      if(!map[entry.q.category]) map[entry.q.category] = [];
+      map[entry.q.category].push(entry);
+    });
+    Object.keys(map).forEach(function(cat){
+      map[cat].sort(function(a, b){ return b.lastAt - a.lastAt; });
+    });
+    return map;
+  }
+
+  function renderWrongBook(){
+    updateWrongHero();
+    const entries = wrongEntries();
+    if(!entries.length){
+      $("#wrongContent").hidden = true;
+      $("#wrongEmpty").hidden = false;
+      return;
+    }
+    $("#wrongContent").hidden = false;
+    $("#wrongEmpty").hidden = true;
+
+    if(wrongFilter !== "all" && !entries.some(function(e){ return e.q.category === wrongFilter; })){
+      wrongFilter = "all";
+    }
+
+    $("#wrongTitle").textContent = "全部错题（" + entries.length + "）";
+    const seg = $("#reviewLimitSeg");
+    if(seg) seg.hidden = entries.length <= 10;
+    const start = $("#reviewStart");
+    if(start){
+      const n = reviewLimit === "all" ? entries.length : Math.min(Number(reviewLimit) || 10, entries.length);
+      start.textContent = "开始重温 · " + n + " 题";
+    }
+    renderWrongFilters(entries);
+    renderWrongList(entries);
+  }
+
+  function renderWrongFilters(entries){
+    const counts = {};
+    entries.forEach(function(entry){ counts[entry.q.category] = (counts[entry.q.category] || 0) + 1; });
+    let html = '<button type="button" class="chip' + (wrongFilter === "all" ? " active" : "") + '" data-cat="all">全部 <b>' + entries.length + '</b></button>';
+    CATEGORY_ORDER.forEach(function(cat){
+      if(!counts[cat]) return;
+      html += '<button type="button" class="chip' + (wrongFilter === cat ? " active" : "") + '" data-cat="' + esc(cat) + '">' +
+        esc(cat) + ' <b>' + counts[cat] + '</b></button>';
+    });
+    $("#wrongFilters").innerHTML = html;
+  }
+
+  function renderWrongList(entries){
+    const filtered = wrongFilter === "all" ? entries : entries.filter(function(entry){ return entry.q.category === wrongFilter; });
+    if(!filtered.length){
+      $("#wrongList").innerHTML = '<div class="empty-note">这个分类下暂时没有错题。</div>';
+      return;
+    }
+    const grouped = entriesByCategory(filtered);
+    let html = "";
+    CATEGORY_ORDER.forEach(function(cat){
+      const group = grouped[cat];
+      if(!group || !group.length) return;
+      html += '<section class="wrong-group">' +
+        '<div class="wrong-group-head"><h3>' + esc(cat) + '</h3><span>' + group.length + ' 题</span></div>' +
+        '<div class="wrong-list">' + group.map(wrongCardHTML).join("") + '</div>' +
+      '</section>';
+    });
+    $("#wrongList").innerHTML = html;
+    prepareReveals($("#wrongList"));
+  }
+
+  function wrongCardHTML(entry){
+    const q = entry.q;
+    const typeClass = q.type === "multi" ? " type-multi" : (q.type === "judge" ? " type-judge" : "");
+    return '<article class="wrong-card">' +
+      '<div class="wrong-head">' +
+        '<span class="tag-type' + typeClass + '">' + TYPE_META[q.type].label + '</span>' +
+        '<span class="wrong-cat">' + esc(q.category) + '</span>' +
+        '<span class="wrong-count">错 ' + entry.count + ' 次</span>' +
+        '<span class="wrong-date">' + formatDate(entry.lastAt) + '</span>' +
+      '</div>' +
+      '<h3 class="wrong-stem">' + esc(q.stem) + '</h3>' +
+      '<details class="answer-details"><summary>查看答案与解析</summary>' +
+        '<div class="answer-body"><b>正确答案：' + esc(answerLabel(q)) + '</b>' +
+        (q.note ? '<p>' + esc(q.note) + '</p>' : '') +
+        '</div>' +
+      '</details>' +
+    '</article>';
+  }
+
+  function refreshWrongIfVisible(){
+    if(activeView !== "wrong") return;
+    if($("#wrongIntro").hidden) return;
+    renderWrongBook();
+  }
+
+  /* ---------- Navigation ---------- */
+  function hasActiveSession(){
+    return exam.stage === "doing" || practice.stage === "doing" || reviewState.active;
+  }
+
+  function setView(name){
+    if(name === activeView) return;
+    if(hasActiveSession()){
+      if(!window.confirm("当前还有未完成的测试，切换后将放弃本轮进度，确定离开吗？")) return;
+      if(exam.stage === "doing") resetExam();
+      if(practice.stage === "doing") resetPractice();
+      if(reviewState.active) exitReview(true);
+    }
+    activeView = name;
+    $$(".view").forEach(function(view){ view.hidden = view.id !== "view-" + name; });
+    $$(".main-tab").forEach(function(tab){
+      const on = tab.dataset.view === name;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $$(".tabbar button").forEach(function(tab){
+      const on = tab.dataset.view === name;
+      tab.classList.toggle("active", on);
+      if(on) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if(name === "wrong"){
+      updateWrongHero();
+      if(reviewState.stage !== "done"){
+        $("#wrongIntro").hidden = false;
+        $("#reviewRunner").hidden = true;
+        $("#reviewResult").hidden = true;
+        renderWrongBook();
+      }
+    }
+  }
+
+  function handleAction(action){
+    switch(action){
+      case "exam-again": startExam(); break;
+      case "exam-home": resetExam(); window.scrollTo({ top: 0, behavior: "auto" }); break;
+      case "practice-again": startPractice(); break;
+      case "practice-home": resetPractice(); window.scrollTo({ top: 0, behavior: "auto" }); break;
+      case "review-again": startReview(reviewState.limit); break;
+      case "review-back": backToWrong(); break;
+      case "go-wrong": setView("wrong"); break;
+      case "go-practice": setView("practice"); break;
+    }
+  }
+
+  /* ---------- Init / events ---------- */
+  let revealObserver = null;
+  function prepareReveals(root){
+    const scope = root || document;
+    const nodes = $$(".step-card, .bank-panel, .home-section > .section-head, .wrong-stats, .empty-state, .wrong-card, .wrong-group-head, .review-list .q-card", scope);
+    nodes.forEach(function(el, index){
+      if(!el.dataset.revealReady){
+        el.dataset.revealReady = "1";
+        el.setAttribute("data-reveal", "");
+        el.style.setProperty("--reveal-delay", Math.min(index, 6) * 45 + "ms");
+      }
+      if(el.classList.contains("is-visible")) return;
+      if(revealObserver) revealObserver.observe(el);
+      else el.classList.add("is-visible");
+    });
+  }
+
+  function initRevealObserver(){
+    if(!("IntersectionObserver" in window)) return;
+    revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    prepareReveals(document);
+  }
+
+  function updateScrollState(){
+    document.body.classList.toggle("is-scrolled", window.scrollY > 8);
+  }
+
+  function renderBankChips(){
+    const wrap = $("#examBankChips");
+    if(!wrap) return;
+    let html = '<span class="bank-chip total">题库总计 <b>' + ALL.length + '</b></span>';
+    CATEGORY_ORDER.forEach(function(cat){
+      html += '<span class="bank-chip">' + esc(cat) + ' <b>' + CATEGORY_COUNTS[cat] + '</b></span>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  document.addEventListener("click", function(event){
+    const viewBtn = event.target.closest("[data-view]");
+    if(viewBtn){
+      event.preventDefault();
+      setView(viewBtn.dataset.view);
+      return;
+    }
+    const actionBtn = event.target.closest("[data-action]");
+    if(actionBtn){
+      event.preventDefault();
+      handleAction(actionBtn.dataset.action);
+      return;
+    }
+    const catBtn = event.target.closest("[data-cat]");
+    if(catBtn){
+      wrongFilter = catBtn.dataset.cat;
+      renderWrongBook();
+      return;
+    }
+    const limitBtn = event.target.closest("[data-limit]");
+    if(limitBtn){
+      reviewLimit = limitBtn.dataset.limit === "all" ? "all" : Number(limitBtn.dataset.limit);
+      $$("#reviewLimitSeg button").forEach(function(btn){
+        btn.classList.toggle("active", btn === limitBtn);
+        btn.setAttribute("aria-pressed", btn === limitBtn ? "true" : "false");
+      });
+      renderWrongBook();
+    }
+  });
+
+  $("#examStart").addEventListener("click", startExam);
+  $("#practiceStart").addEventListener("click", startPractice);
+  $("#examSubmit").addEventListener("click", submitExam);
+  $("#examPrev").addEventListener("click", prevExam);
+  $("#examNext").addEventListener("click", nextExam);
+  $("#examExit").addEventListener("click", function(){
+    if(exam.stage !== "doing") return;
+    if(!window.confirm("退出后本轮作答将清空，确定退出吗？")) return;
+    resetExam();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+
+  $("#practiceCheck").addEventListener("click", checkPractice);
+  $("#practiceNext").addEventListener("click", nextPractice);
+  $("#practiceExit").addEventListener("click", function(){
+    if(practice.stage !== "doing") return;
+    if(!window.confirm("退出后本轮练习进度将丢失，确定退出吗？")) return;
+    resetPractice();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+
+  $("#wrongHeroStart").addEventListener("click", function(){ startReview(reviewLimit); });
+  $("#reviewStart").addEventListener("click", function(){ startReview(reviewLimit); });
+  $("#reviewCheck").addEventListener("click", checkReview);
+  $("#reviewNext").addEventListener("click", nextReview);
+  $("#reviewExit").addEventListener("click", function(){ exitReview(false); });
+
+  $("#examQuestion").addEventListener("click", function(event){
+    const btn = event.target.closest(".option");
+    if(!btn || !btn.dataset.key) return;
+    chooseExam(btn.dataset.key);
+  });
+  $("#practiceQuestion").addEventListener("click", function(event){
+    const btn = event.target.closest(".option");
+    if(!btn || !btn.dataset.key) return;
+    choosePractice(btn.dataset.key);
+  });
+  $("#reviewQuestion").addEventListener("click", function(event){
+    const btn = event.target.closest(".option");
+    if(!btn || !btn.dataset.key) return;
+    chooseReview(btn.dataset.key);
+  });
+
+  window.addEventListener("beforeunload", function(event){
+    if(hasActiveSession()){
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+  window.addEventListener("storage", function(event){
+    if(event.key !== STORE_KEY) return;
+    wrongBook = loadWrongBook();
+    syncWrongUI();
+    refreshWrongIfVisible();
+  });
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+
+  // Initial state
+  reviewLimit = 10;
+  $$("#reviewLimitSeg button").forEach(function(btn){
+    const on = btn.dataset.limit === "10";
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  syncWrongUI();
+  renderBankChips();
+  initRevealObserver();
+  updateScrollState();
+})();
+</script>
+</body>
+</html>
